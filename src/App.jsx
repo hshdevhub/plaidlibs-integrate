@@ -19,6 +19,13 @@ import Plaidtionary from "./pages/Plaidtionary";
 import MacQuip from "./pages/Macquip";
 import GrandPlaidestry from "./pages/GrandPlaidestry";
 import SeasonalEvents from "./pages/SeasonalEvents";
+import DashboardLayout from "./components/Layout/DashboardLayout";
+import Errquip from "./pages/Dashboard/Quips/errquip";
+import MacQuipDetails from "./pages/Dashboard/Quips/macquip";
+import McQuipDetails from "./pages/Dashboard/Quips/mcquip";
+import SoQuipDetails from "./pages/Dashboard/Quips/soquip";
+import DonQuipDetails from "./pages/Dashboard/Quips/donquip";
+import DJQuipDetails from "./pages/Dashboard/Quips/djquip";
 
 const App = () => {
   return (
@@ -43,6 +50,15 @@ const App = () => {
         <Route path="/terms-of-service" element={<TermsOfService />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Register />} />
+
+        <Route path="/dashboard" element={<DashboardLayout />} />
+        <Route path="/dashboard/quip/errquip" element={<DashboardLayout> <Errquip /></DashboardLayout>} />
+        <Route path="/dashboard/quip/macquip" element={<DashboardLayout> <MacQuipDetails /></DashboardLayout>} />
+        <Route path="/dashboard/quip/mcquip" element={<DashboardLayout> <McQuipDetails /></DashboardLayout>} />
+        <Route path="/dashboard/quip/soquip" element={<DashboardLayout> <SoQuipDetails /></DashboardLayout>} />
+        <Route path="/dashboard/quip/donquip" element={<DashboardLayout> <DonQuipDetails /></DashboardLayout>} />
+        <Route path="/dashboard/quip/djquip" element={<DashboardLayout> <DJQuipDetails /></DashboardLayout>} />
+
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Router>

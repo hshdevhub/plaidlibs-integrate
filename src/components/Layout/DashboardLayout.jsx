@@ -1,188 +1,215 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
 import {
-  FaHome,
-  FaRegCalendarAlt,
-  FaPen,
+  FaFolder,
+  FaImages,
   FaBook,
-  FaImage,
-  FaHeart,
-  FaUserCog,
-  FaBell,
-  FaUserCircle,
   FaSun,
   FaMoon,
+  FaBell,
   FaSignOutAlt,
-  FaTimes,
+  FaRegImage,
+  FaRegFileAlt,
+  FaHeart,
   FaChevronDown,
+  FaBars,
+  FaThLarge,
+  FaTimes,
 } from "react-icons/fa";
 import { useTheme } from "../../hooks/ThemeContext";
-import lightLogo from "../../assets/light/dashboard-logo.png";
-import darkLogo from "../../assets/dark/dashboard-logo.png";
 import profileImg from "../../assets/profile.jpg";
-
-const navItems = [
-  { name: "Home", icon: <FaHome size={16} />, path: "/dashboard/home" },
-  {
-    name: "Daily Reflections",
-    icon: <FaRegCalendarAlt size={16} />,
-    path: "/dashboard/daily-reflections",
-  },
-  {
-    name: "Journaling",
-    icon: <FaPen size={16} />,
-    path: "/dashboard/journaling",
-  },
-  {
-    name: "Prompt Cache",
-    icon: <FaBook size={16} />,
-    path: "/dashboard/prompt-cache",
-  },
-  { name: "Library", icon: <FaBook size={16} />, path: "/dashboard/library" },
-  { name: "Gallery", icon: <FaImage size={16} />, path: "/dashboard/gallery" },
-  {
-    name: "Favorite",
-    icon: <FaHeart size={16} />,
-    path: "/dashboard/favorite",
-  },
-  {
-    name: "Profile Settings",
-    icon: <FaUserCog size={16} />,
-    path: "/dashboard/profile",
-  },
-];
+import backgroundImg from "../../assets/dashboard_background.png";
 
 const DashboardLayout = ({ children }) => {
   const { theme, toggleTheme } = useTheme();
-  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const dropdownRef = useRef();
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setShowProfileDropdown(false);
+      if (drawerRef.current && !drawerRef.current.contains(event.target)) {
+        setDrawerOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
+    if (drawerOpen) document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [drawerOpen]);
 
   return (
-    <div
-      className={`flex min-h-screen bg-gray-100 dark:bg-black text-gray-800 dark:text-white ${
-        theme === "dark" ? "dark" : ""
-      }`}
-    >
-      {/* Sidebar */}
-      <aside
-        className={`fixed top-0 bottom-0 right-0 z-40 w-64 h-screen bg-[#212121] text-white flex flex-col p-6 transition-transform duration-300 ease-in-out transform md:relative md:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "translate-x-full"
-        } md:left-0`}
-      >
-        <div className="flex items-center justify-between mb-[36%] md:self-center flex-col flex-col-reverse md:flex-row">
-          <img
-            src={theme === "dark" ? darkLogo : lightLogo}
-            alt="Logo"
-            className="h-[75%] dark:h-[90%] dark:mb-4"
-          />
-          <button
-            className="md:hidden text-white text-xl w-full flex items-center justify-end"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <FaTimes />
-          </button>
-        </div>
-        <nav className="flex flex-col gap-4">
-          {navItems.map(({ name, icon, path }) => (
-            <NavLink
-              key={name}
-              to={path}
-              className={({ isActive }) =>
-                `flex items-center gap-2 px-3 py-2 rounded hover:bg-gray-700 transition-all text-sm ${
-                  isActive ? "bg-gray-700 font-semibold" : "text-gray-300"
-                }`
-              }
-            >
-              {icon}
-              <span>{name}</span>
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
-
-      {/* Overlay for mobile */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/30 z-30 md:hidden transition-opacity duration-300"
-          onClick={() => setSidebarOpen(false)}
-        />
+    <div className={`h-screen overflow-hidden ${theme === "dark" ? "dark" : ""}`}>
+      {/* Backdrop */}
+      {drawerOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 z-40 transition-opacity duration-300 ease-in-out md:hidden" />
       )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
-        {/* Topbar */}
-        <header className="w-full flex items-center justify-between bg-white dark:bg-[#212121] shadow px-4 md:px-6 py-4 z-10">
-          <div className="flex items-center justify-between w-full flex-row md:flex-row-reverse">
-            <div className="text-lg font-semibold md:hidden">Prompt Reflection</div>
-            <div className="flex items-center gap-4">
-              <button
-                onClick={toggleTheme}
-                className="text-base text-gray-600 dark:text-gray-200"
-              >
-                {theme === "dark" ? <FaSun size={18} /> : <FaMoon size={18} />}
-              </button>
-              <div className="relative mr-1">
-                <FaBell className="text-gray-600 dark:text-gray-200 text-lg cursor-pointer" />
-                <span className="absolute -top-2 -right-2  bg-red-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
-                  3
-                </span>
+      {/* Mobile Drawer */}
+      <div
+        className={`fixed top-0 right-0 h-full w-64 bg-[#F8F6F3] dark:bg-[#212121] text-[#1f1f1f] dark:text-white z-[60] shadow-md dark:shadow-xl transform transition-transform duration-300 ease-in-out ${drawerOpen ? "translate-x-0" : "translate-x-full"} md:hidden`}
+        ref={drawerRef}
+      >
+        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-300 dark:border-gray-600">
+          <h2 className="text-lg font-bold text-[#A72939]">Menu</h2>
+          <button onClick={() => setDrawerOpen(false)}>
+            <FaTimes className="text-lg text-gray-700 dark:text-white" />
+          </button>
+        </div>
+
+        <div className="p-6 pb-32">
+          <div className="mb-4">
+            <h3 className="text-sm font-semibold mb-2 text-gray-500 uppercase tracking-wide">Top Navigation</h3>
+            <NavLink to="/home" className={({ isActive }) => `block py-2 px-4 rounded ${isActive ? 'text-[#A72939] bg-white dark:bg-[#2a2a2a]' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>Home</NavLink>
+            <NavLink to="/contribute" className={({ isActive }) => `block py-2 px-4 rounded ${isActive ? 'text-[#A72939] bg-white dark:bg-[#2a2a2a]' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>Contribute</NavLink>
+            <NavLink to="/discover" className={({ isActive }) => `block py-2 px-4 rounded ${isActive ? 'text-[#A72939] bg-white dark:bg-[#2a2a2a]' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>Discover</NavLink>
+          </div>
+
+          <div className="mb-4">
+            <h3 className="text-sm font-semibold mb-2 text-gray-500 uppercase tracking-wide">HUB</h3>
+            <NavLink to="/dashboard/gallery" className={({ isActive }) => `flex items-center gap-2 py-2 px-4 rounded ${isActive ? 'text-[#A72939] bg-white dark:bg-[#2a2a2a]' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>
+              <FaImages /> My Gallery
+            </NavLink>
+            <NavLink to="/dashboard/library" className={({ isActive }) => `flex items-center gap-2 py-2 px-4 rounded ${isActive ? 'text-[#A72939] bg-white dark:bg-[#2a2a2a]' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>
+              <FaBook /> My Library
+            </NavLink>
+            <NavLink to="/dashboard/contributions" className={({ isActive }) => `flex items-center gap-2 py-2 px-4 rounded ${isActive ? 'text-[#A72939] bg-white dark:bg-[#2a2a2a]' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>
+              <FaFolder /> My Contributions
+            </NavLink>
+            <button
+              onClick={() => setShowFavorites(!showFavorites)}
+              className="flex items-center justify-between w-full py-2 px-4 hover:bg-gray-200 dark:hover:bg-[#2a2a2a] rounded text-sm font-medium"
+            >
+              <span className="flex items-center gap-2">
+                <FaHeart /> My Favorites
+              </span>
+              <FaChevronDown className={`transition transform ${showFavorites ? 'rotate-180' : 'rotate-0'}`} />
+            </button>
+            {showFavorites && (
+              <div className="ml-6 mt-2 space-y-2">
+                <NavLink to="/dashboard/favorites/pictures" className={({ isActive }) => `flex items-center gap-2 text-sm px-4 py-1 rounded ${isActive ? 'text-[#A72939]' : 'text-gray-700 dark:text-white'} hover:text-[#A72939]`}>
+                  <FaRegImage /> Pictures
+                </NavLink>
+                <NavLink to="/dashboard/favorites/literature" className={({ isActive }) => `flex items-center gap-2 text-sm px-4 py-1 rounded ${isActive ? 'text-[#A72939]' : 'text-gray-700 dark:text-white'} hover:text-[#A72939]`}>
+                  <FaRegFileAlt /> Literature
+                </NavLink>
               </div>
-              <div
-                className="relative flex items-center gap-1 cursor-pointer"
-                onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-                ref={dropdownRef}
-              >
-                <img
-                  src={profileImg}
-                  alt="Profile"
-                  className="w-8 h-8 rounded-full object-cover border border-gray-400 dark:border-gray-600"
-                />
-                <FaChevronDown className="text-sm text-gray-700 dark:text-gray-200" />
-                {showProfileDropdown && (
-                  <div className="absolute right-0 top-10 w-48 bg-white dark:bg-black shadow-lg rounded-md py-2 text-sm z-50">
-                    <div className="px-4 mt-2 font-medium text-gray-800 dark:text-white">
-                      Jane Doe
-                    </div>
-                    <div className="px-4 text-gray-500 dark:text-gray-300">
-                      jane.doe@email.com
-                    </div>
-                    <hr className="my-2 border-gray-300 dark:border-gray-600" />
-                    <NavLink
-                      to="/dashboard/profile"
-                      className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#212121]"
-                    >
-                      Settings
-                    </NavLink>
-                    <NavLink to="/" className="cursor-pointer block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#212121]">
-                      Logout <FaSignOutAlt className="inline ml-2" />
-                    </NavLink>
-                  </div>
-                )}
+            )}
+          </div>
+        </div>
+
+        <div className="absolute bottom-0 left-0 right-0 p-6 border-t border-gray-300 dark:border-gray-600 bg-[#F8F6F3] dark:bg-[#212121]">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <img src={profileImg} alt="User" className="w-10 h-10 rounded-full object-cover border" />
+              <div>
+                <p className="text-sm font-medium">Jane Doe</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Pro Plan</p>
               </div>
-              <button
-                className="text-xl text-gray-700 dark:text-white md:hidden"
-                onClick={() => setSidebarOpen(true)}
-              >
-                ☰
-              </button>
+            </div>
+            <button className="rounded-full p-2 bg-[#A72939] text-white">
+              <FaSignOutAlt />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col w-64 bg-[#F8F6F3] dark:bg-[#212121] text-[#1f1f1f] dark:text-white p-6 pt-24 shadow-md dark:shadow-xl fixed top-0 left-0 bottom-0 z-30">
+        <div className="mx-auto flex items-center gap-2 justify-center mb-6">
+          <FaThLarge className="text-[#A72939] text-2xl" />
+          <h2 className="text-xl font-bold text-[#A72939] text-center w-full">HUB</h2>
+        </div>
+        <nav className="flex flex-col gap-4">
+          <NavLink to="/dashboard/gallery" className={({ isActive }) => `flex items-center gap-3 px-2 py-[6px] rounded ${isActive ? 'text-[#A72939] font-semibold' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>
+            <FaImages /> My Gallery
+          </NavLink>
+          <NavLink to="/dashboard/library" className={({ isActive }) => `flex items-center gap-3 px-2 py-[6px] rounded ${isActive ? 'text-[#A72939] font-semibold' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>
+            <FaBook /> My Library
+          </NavLink>
+          <NavLink to="/dashboard/contributions" className={({ isActive }) => `flex items-center gap-3 px-2 py-[6px] rounded ${isActive ? 'text-[#A72939] font-semibold' : 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a]'}`}>
+            <FaFolder /> My Contributions
+          </NavLink>
+          <div>
+            <button
+              onClick={() => setShowFavorites(!showFavorites)}
+              className="flex items-center justify-between w-full py-[6px] px-2 hover:bg-gray-200 dark:hover:bg-[#2a2a2a] rounded text-sm font-medium"
+            >
+              <span className="flex items-center gap-2">
+                <FaHeart /> My Favorites
+              </span>
+              <FaChevronDown className={`transition transform ${showFavorites ? 'rotate-180' : 'rotate-0'}`} />
+            </button>
+            {showFavorites && (
+              <div className="ml-6 mt-2 space-y-2">
+                <NavLink to="/dashboard/favorites/pictures" className={({ isActive }) => `flex items-center gap-2 text-sm px-2 py-1 rounded ${isActive ? 'text-[#A72939]' : 'text-gray-700 dark:text-white'} hover:text-[#A72939]`}>
+                  <FaRegImage /> Pictures
+                </NavLink>
+                <NavLink to="/dashboard/favorites/literature" className={({ isActive }) => `flex items-center gap-2 text-sm px-2 py-1 rounded ${isActive ? 'text-[#A72939]' : 'text-gray-700 dark:text-white'} hover:text-[#A72939]`}>
+                  <FaRegFileAlt /> Literature
+                </NavLink>
+              </div>
+            )}
+          </div>
+        </nav>
+        <div className="mt-auto pt-4 border-t border-gray-300 dark:border-gray-600">
+          <div className="flex items-center gap-3">
+            <img src={profileImg} alt="User" className="w-10 h-10 rounded-full object-cover border" />
+            <div>
+              <p className="text-sm font-medium">Jane Doe</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Pro Plan</p>
             </div>
           </div>
-        </header>
+        </div>
+      </aside>
 
-        {/* Scrollable Content */}
-        <main className="flex-1 overflow-y-auto px-4 md:px-8 py-6 md:py-18">
-          {children}
+      {/* Topbar */}
+      <header className="w-full bg-[#F8F6F3] dark:bg-[#1a1a1a] shadow-md py-4 px-6 flex justify-between items-center z-50 fixed top-0 left-0 right-0">
+        <div className="text-2xl font-bold text-[#A72939] dark:text-white font-[YoungSerif]">
+          PLAIDLIBS
+        </div>
+        <div className="flex items-center gap-4 md:hidden">
+          <FaBell className="text-gray-600 dark:text-gray-300 text-lg cursor-pointer" />
+          <button onClick={toggleTheme} className="text-gray-700 dark:text-white text-xl">
+            {theme === "dark" ? <FaSun /> : <FaMoon />}
+          </button>
+          <button onClick={() => setDrawerOpen(true)} className="text-xl text-[#A72939] dark:text-white">
+            <FaBars />
+          </button>
+        </div>
+        <div className="hidden md:flex items-center gap-6">
+          <NavLink to="/home" className={({ isActive }) => `text-sm font-medium ${isActive ? 'text-[#A72939]' : 'text-gray-700 dark:text-white'} hover:text-[#A72939]`}>
+            Home
+          </NavLink>
+          <NavLink to="/contribute" className={({ isActive }) => `text-sm font-medium ${isActive ? 'text-[#A72939]' : 'text-gray-700 dark:text-white'} hover:text-[#A72939]`}>
+            Contribute
+          </NavLink>
+          <NavLink to="/discover" className={({ isActive }) => `text-sm font-medium ${isActive ? 'text-[#A72939]' : 'text-gray-700 dark:text-white'} hover:text-[#A72939]`}>
+            Discover
+          </NavLink>
+          <FaBell className="text-gray-600 dark:text-gray-300 text-lg cursor-pointer" />
+          <button onClick={toggleTheme} className="text-gray-700 dark:text-white text-xl">
+            {theme === "dark" ? <FaSun /> : <FaMoon />}
+          </button>
+          <button className="rounded-full px-4 py-2 bg-[#A72939] text-white text-sm font-medium">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      {/* Main Layout */}
+      <div className="flex h-full pt-16 overflow-hidden md:pl-64">
+        <main
+          className="flex-1 overflow-y-auto relative text-[#1f1f1f] dark:text-white"
+          style={{
+            backgroundImage: `url(${backgroundImg})`,
+            backgroundSize: 'cover',
+            backgroundAttachment: 'fixed',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
+          }}
+        >
+          <div className="p-6 bg-white/94 dark:bg-black/92 min-h-full">
+            {children}
+          </div>
         </main>
       </div>
     </div>
