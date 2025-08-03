@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import {
   FaFolder,
   FaImages,
@@ -19,12 +19,30 @@ import {
 import { useTheme } from "../../hooks/ThemeContext";
 import profileImg from "../../assets/profile.jpg";
 import backgroundImg from "../../assets/dashboard_background.png";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchUserProfile, logoutUser } from "../../redux/slices/authSlice";
+import { useNavigate } from "react-router-dom";
+import { useSnackbar } from "../../context/SnackbarContext";
 
 const DashboardLayout = ({ children }) => {
   const { theme, toggleTheme } = useTheme();
   const [showFavorites, setShowFavorites] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { showSnackbar } = useSnackbar();
+
   const drawerRef = useRef(null);
+
+  const { accessToken, user } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    if (accessToken && (!user || !user.email)) {
+      dispatch(fetchUserProfile());
+    }
+  }, [accessToken, user, dispatch]);
+
+  console.log(user)
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -35,6 +53,13 @@ const DashboardLayout = ({ children }) => {
     if (drawerOpen) document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [drawerOpen]);
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+    showSnackbar("Logged Out Successfully", "success");
+    navigate("/");
+  };
+
 
   return (
     <div className={`h-screen overflow-hidden ${theme === "dark" ? "dark" : ""}`}>
@@ -101,13 +126,14 @@ const DashboardLayout = ({ children }) => {
             <div className="flex items-center gap-3">
               <img src={profileImg} alt="User" className="w-10 h-10 rounded-full object-cover border" />
               <div>
-                <p className="text-sm font-medium">Jane Doe</p>
+                <p className="text-sm font-medium">{user?.full_name || 'John Doe'}</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">Pro Plan</p>
               </div>
             </div>
-            <button className="rounded-full p-2 bg-[#A72939] text-white">
+            <button onClick={handleLogout} className="rounded-full p-2 bg-[#A72939] text-white">
               <FaSignOutAlt />
             </button>
+
           </div>
         </div>
       </div>
@@ -154,7 +180,7 @@ const DashboardLayout = ({ children }) => {
           <div className="flex items-center gap-3">
             <img src={profileImg} alt="User" className="w-10 h-10 rounded-full object-cover border" />
             <div>
-              <p className="text-sm font-medium">Jane Doe</p>
+              <p className="text-sm font-medium">{user?.full_name || 'John Doe'}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">Pro Plan</p>
             </div>
           </div>
@@ -189,7 +215,7 @@ const DashboardLayout = ({ children }) => {
           <button onClick={toggleTheme} className="text-gray-700 dark:text-white text-xl">
             {theme === "dark" ? <FaSun /> : <FaMoon />}
           </button>
-          <button className="rounded-full px-4 py-2 bg-[#A72939] text-white text-sm font-medium">
+          <button onClick={handleLogout} className="rounded-full cursor-pointer px-4 py-2 bg-[#A72939] text-white text-sm font-medium">
             Logout
           </button>
         </div>
@@ -209,6 +235,7 @@ const DashboardLayout = ({ children }) => {
         >
           <div className="p-6 bg-white/94 dark:bg-black/92 min-h-full">
             {children}
+            <Outlet />
           </div>
         </main>
       </div>

@@ -26,6 +26,9 @@ import McQuipDetails from "./pages/Dashboard/Quips/mcquip";
 import SoQuipDetails from "./pages/Dashboard/Quips/soquip";
 import DonQuipDetails from "./pages/Dashboard/Quips/donquip";
 import DJQuipDetails from "./pages/Dashboard/Quips/djquip";
+import PlaidMaGen from "./pages/Dashboard/PlaidMaGen";
+import ProtectedRoute from "./components/Auth/ProtectedRoute";
+import PublicOnlyRoute from "./components/Auth/PublicOnlyRoute";
 
 const App = () => {
   return (
@@ -48,16 +51,41 @@ const App = () => {
         <Route path="/community-guidelines" element={<CommunityGuidelines />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-of-service" element={<TermsOfService />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Register />} />
+        <Route
+          path="/login"
+          element={
+            <PublicOnlyRoute>
+              <Login />
+            </PublicOnlyRoute>
+          }
+        />
 
-        <Route path="/dashboard" element={<DashboardLayout />} />
-        <Route path="/dashboard/quip/errquip" element={<DashboardLayout> <Errquip /></DashboardLayout>} />
-        <Route path="/dashboard/quip/macquip" element={<DashboardLayout> <MacQuipDetails /></DashboardLayout>} />
-        <Route path="/dashboard/quip/mcquip" element={<DashboardLayout> <McQuipDetails /></DashboardLayout>} />
-        <Route path="/dashboard/quip/soquip" element={<DashboardLayout> <SoQuipDetails /></DashboardLayout>} />
-        <Route path="/dashboard/quip/donquip" element={<DashboardLayout> <DonQuipDetails /></DashboardLayout>} />
-        <Route path="/dashboard/quip/djquip" element={<DashboardLayout> <DJQuipDetails /></DashboardLayout>} />
+        <Route
+          path="/signup"
+          element={
+            <PublicOnlyRoute>
+              <Register />
+            </PublicOnlyRoute>
+          }
+        />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="quip/errquip" element={<Errquip />} />
+          <Route path="quip/macquip" element={<MacQuipDetails />} />
+          <Route path="quip/mcquip" element={<McQuipDetails />} />
+          <Route path="quip/soquip" element={<SoQuipDetails />} />
+          <Route path="quip/donquip" element={<DonQuipDetails />} />
+          <Route path="quip/djquip" element={<DJQuipDetails />} />
+          <Route path="plaidmagen" element={<PlaidMaGen />} />
+        </Route>
+
 
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

@@ -1,27 +1,73 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { FaEnvelope, FaLock } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTheme } from "../../hooks/ThemeContext";
+import { useFormik } from "formik";
+import { useSnackbar } from '../../context/SnackbarContext';
+import * as Yup from "yup";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchUserProfile, loginUser } from '../../redux/slices/authSlice';
 
 const Login = () => {
   const { theme } = useTheme();
+  const { showSnackbar } = useSnackbar();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { isLoading, error, accessToken } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    if (accessToken) {
+      showSnackbar("Login Successful", "success");
+      navigate("/dashboard");
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
+    if (error) {
+      showSnackbar(error, "error");
+    }
+  }, [error]);
+
+  const formik = useFormik({
+    initialValues: {
+      username: '',
+      password: '',
+    },
+    validationSchema: Yup.object({
+      username: Yup.string()
+        .required('Username is required'),
+      password: Yup.string()
+        .min(6, 'Password must be at least 6 characters')
+        .required('Password is required'),
+    }),
+    onSubmit: (values) => {
+      dispatch(loginUser({ username: values.username, password: values.password }))
+        .unwrap()
+        .then(() => {
+          dispatch(fetchUserProfile());
+        })
+        .catch((err) => {
+          console.error(err);
+        });
+
+    },
+  });
+
   return (
     <div className="flex flex-col md:flex-row h-screen">
-      {/* Left Side Image - Hidden on small screens */}
       <div className="hidden md:flex w-1/2 h-screen bg-white items-center justify-center">
-        <img src={'https://staging1.plaidlibs.com/static/images/plaidlibs-logo.png'} alt="Login Visual" className="w-full h-full" />
+        <img src="https://staging1.plaidlibs.com/static/images/plaidlibs-logo.png" alt="Login Visual" className="w-full h-full" />
       </div>
 
-      {/* Right Side Background + Mask + Form */}
       <div className="w-full md:w-1/2 bg-cover bg-center relative h-screen md:h-auto">
         <div className="absolute inset-0 bg-white dark:bg-black dark:opacity-93 opacity-95" />
         <div className="max-w-xl mx-auto relative z-10 flex items-center justify-center h-full px-6 md:px-20">
           <div className="w-full max-w-xl text-white">
             <div className="flex items-center justify-end mb-4">
               <img
-                src={'https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png'}
+                src="https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png"
                 alt="Logo"
                 className="h-24 dark:h-18 mb-4"
               />
@@ -30,70 +76,87 @@ const Login = () => {
               WELCOME
             </h2>
 
-            <form className="space-y-6">
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-black dark:text-white">
-                  <FaEnvelope />
-                </span>
-                <input
-                  type="email"
-                  placeholder="Email"
-                  className="pl-10 pr-4 py-3 placeholder:text-black/50 text-black dark:placeholder:text-white/50 w-full bg-[#FFFFFF] border border-[#A72939] dark:bg-[#212121] dark:text-white text-sm rounded outline-none"
-                />
+            <form onSubmit={formik.handleSubmit} className="space-y-6">
+              <div>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-black dark:text-white">
+                    <FaEnvelope />
+                  </span>
+                  <input
+                    type="text"
+                    name="username"
+                    placeholder="Username"
+                    autoComplete="off"
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.username}
+                    className={`pl-10 pr-4 py-3 placeholder:text-black/50 text-black dark:placeholder:text-white/50 w-full bg-[#FFFFFF] border ${formik.touched.username && formik.errors.username
+                      ? "border-red-500"
+                      : "border-[#A72939]"
+                      } dark:bg-[#212121] dark:text-white text-sm rounded outline-none`}
+                  />
+                </div>
+                {formik.touched.username && formik.errors.username && (
+                  <p className="text-red-500 text-xs mt-1 ml-1">{formik.errors.username}</p>
+                )}
               </div>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-black dark:text-white">
-                  <FaLock />
-                </span>
-                <input
-                  type="password"
-                  placeholder="Password"
-                  className="pl-10 pr-4 py-3 placeholder:text-black/50 text-black dark:placeholder:text-white/50 w-full  bg-[#FFFFFF] border border-[#A72939] dark:bg-[#212121] dark:text-white text-sm rounded outline-none"
-                />
+
+              <div>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-black dark:text-white">
+                    <FaLock />
+                  </span>
+                  <input
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.password}
+                    className={`pl-10 pr-4 py-3 placeholder:text-black/50 text-black dark:placeholder:text-white/50 w-full bg-[#FFFFFF] border ${formik.touched.password && formik.errors.password
+                      ? "border-red-500"
+                      : "border-[#A72939]"
+                      } dark:bg-[#212121] dark:text-white text-sm rounded outline-none`}
+                  />
+                </div>
+                {formik.touched.password && formik.errors.password && (
+                  <p className="text-red-500 text-xs mt-1 ml-1">{formik.errors.password}</p>
+                )}
               </div>
 
               <div className="text-right text-sm">
-                <Link
-                  to="/login"
-                  className="text-[#585858] dark:text-white hover:underline"
-                >
+                <Link to="/login" className="text-[#585858] dark:text-white hover:underline">
                   Forgot Password?
                 </Link>
               </div>
 
               <div className="flex justify-center gap-6 w-full">
-                <Link
-                  to="/dashboard/home"
+                <button
+                  type="submit"
                   className="w-full text-center py-2 rounded bg-[#A72939] dark:bg-[#A72939] hover:opacity-80 cursor-pointer transition text-white font-semibold"
                 >
                   Login
-                </Link>
+                </button>
               </div>
 
-              {/* Divider */}
               <div className="max-w-sm mx-auto flex font-bold items-center justify-center gap-4 text-black dark:text-white text-sm">
                 <div className="w-full h-px bg-gray-400" />
                 <span className="whitespace-nowrap">OR</span>
                 <div className="w-full h-px bg-gray-400" />
               </div>
 
-              {/* Social Login */}
               <div className="flex justify-center gap-6">
-                <button className="bg-white border border-[#A72939] dark:bg-[#212121] py-2 hover:opacity-70 cursor-pointer rounded-lg px-6 shadow-md">
+                <button type="button" className="bg-white border border-[#A72939] dark:bg-[#212121] py-2 hover:opacity-70 cursor-pointer rounded-lg px-6 shadow-md">
                   <FcGoogle size={24} />
                 </button>
-                <button className="bg-white border border-[#A72939] dark:bg-[#212121] py-2 hover:opacity-70 cursor-pointer rounded-lg px-6 shadow-md">
+                <button type="button" className="bg-white border border-[#A72939] dark:bg-[#212121] py-2 hover:opacity-70 cursor-pointer rounded-lg px-6 shadow-md">
                   <FaApple size={24} className="text-black dark:text-white" />
                 </button>
               </div>
 
-              {/* Register Link */}
               <p className="text-sm text-center mt-6 text-black dark:text-white">
                 Don't have an account?{' '}
-                <Link
-                  to="/register"
-                  className="text-[#212121] dark:text-white underline font-semibold"
-                >
+                <Link to="/signup" className="text-[#212121] dark:text-white underline font-semibold">
                   Register Here
                 </Link>
               </p>
