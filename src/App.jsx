@@ -72,9 +72,9 @@ const App = () => {
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <DashboardLayout />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           }
         >
           <Route path="quip/errquip" element={<Errquip />} />
