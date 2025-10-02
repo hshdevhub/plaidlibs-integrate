@@ -2,53 +2,71 @@ import React from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
 import { FaStar, FaHeart, FaComment } from "react-icons/fa";
+import heroImg from "@/assets/static/discover_hero.png";
+import featured1 from "@/assets/static/discover_featured1.png";
+import featured2 from "@/assets/static/discover_featured2.png";
+import featured3 from "@/assets/static/discover_featured3.png";
+import featured4 from "@/assets/static/discover_featured4.png";
+import trendingMask from "@/assets/static/disover_trending_mask.png";
+import pressMask from "@/assets/static/discover_press_mask.png";
+import trending1 from "@/assets/static/discover_trending1.png";
+import trending2 from "@/assets/static/discover_trending2.png";
+import trending3 from "@/assets/static/discover_trending3.png";
+import trending4 from "@/assets/static/discover_trending4.png";
+import favBadge from "@/assets/static/home_smart_pick_fav_badge.png";
+import topRatedEvelyn from '@/assets/static/home_top_rated_evelyn.jpg';
+import topRatedDaniel from '@/assets/static/home_top_rated_daniel.jpg';
+import pressThumbnail from '@/assets/static/discover_press_thumbnail.png';
+import discoverBg from "@/assets/static/create_what_bg.png";
+import discoverCreateShare from "@/assets/static/discover_create_share.png";
+import discoverCreateShareMask from "@/assets/static/discover_create_share_mask.png";
 
 const staffPicks = [
     {
-        image: "https://staging1.plaidlibs.com/static/images/staff-pick1.png",
-        badge: "https://staging1.plaidlibs.com/static/images/fav_badge.png",
+        image: featured1,
+        badge: favBadge,
         title: "Echoes Of The Past",
         description:
             "An archaeologist uncovers an ancient artifact that echoes with whispers from a civilization lost to time.",
         author: "John Doe",
         date: "01/25/2025",
-        avatar: "https://staging1.plaidlibs.com/static/images/avatar3.png",
+        avatar: topRatedEvelyn,
     },
     {
-        image: "https://staging1.plaidlibs.com/static/images/staff-pick2.png",
-        badge: "https://staging1.plaidlibs.com/static/images/fav_badge.png",
+        image: featured2,
+        badge: favBadge,
         title: "The Clockmaker's Secret",
         description:
             "A mysterious timepiece leads a young watchmaker into a secret that could change the path of history.",
         author: "John Doe",
         date: "01/25/2025",
-        avatar: "https://staging1.plaidlibs.com/static/images/avatar2.png",
+        avatar: topRatedDaniel
     },
     {
-        image: "https://staging1.plaidlibs.com/static/images/featured-story3.png",
-        badge: "https://staging1.plaidlibs.com/static/images/fav_badge.png",
+        image: featured3,
+        badge: favBadge,
         title: "Echoes Of The Past",
         description:
             "An archaeologist uncovers an ancient artifact that echoes with whispers from a civilization lost to time.",
         author: "John Doe",
         date: "01/25/2025",
-        avatar: "https://staging1.plaidlibs.com/static/images/avatar3.png",
+        avatar: topRatedEvelyn,
     },
     {
-        image: "https://staging1.plaidlibs.com/static/images/featured-story4.png",
-        badge: "https://staging1.plaidlibs.com/static/images/fav_badge.png",
+        image: featured4,
+        badge: favBadge,
         title: "The Clockmaker's Secret",
         description:
             "A mysterious timepiece leads a young watchmaker into a secret that could change the path of history.",
         author: "John Doe",
         date: "01/25/2025",
-        avatar: "https://staging1.plaidlibs.com/static/images/avatar2.png",
+        avatar: topRatedDaniel
     },
 ];
 
 const buzzingCommunity = [
     {
-        image: "https://staging1.plaidlibs.com/static/images/trending1.png",
+        image: trending1,
         title: "The Future Of AI",
         description: "Explore how AI is revolutionizing the world. Are you ready for what's next?",
         rating: "4.9/5.0",
@@ -56,7 +74,7 @@ const buzzingCommunity = [
         likes: "120k+"
     },
     {
-        image: "https://staging1.plaidlibs.com/static/images/trending2.png",
+        image: trending2,
         title: "Mastering Digital Art",
         description: "Important tips from top artists on creating stunning digital masterpieces!",
         rating: "4.9/5.0",
@@ -64,7 +82,7 @@ const buzzingCommunity = [
         likes: "90k+"
     },
     {
-        image: "https://staging1.plaidlibs.com/static/images/trending3.png",
+        image: trending3,
         title: "Top 10 Storytelling Secrets",
         description: "Craft compelling narratives that captivate readers.",
         rating: "4.8/5.0",
@@ -72,7 +90,7 @@ const buzzingCommunity = [
         likes: "102k+"
     },
     {
-        image: "https://staging1.plaidlibs.com/static/images/trending4.png",
+        image: trending4,
         title: "Future Of Robots",
         description: "What lies ahead as robotics becomes mainstream in daily life?",
         rating: "4.7/5.0",
@@ -86,7 +104,7 @@ const posts = [
         title: "The Whispering Village",
         description:
             "Lorem ipsum dolor sit amet conse. Dignim est fusce quam lignt in nascent. Edornret et qian amet congue ormar haste pellentque habitant.",
-        image: "https://staging1.plaidlibs.com/static/images/village-thumbnail.png",
+        image: pressThumbnail,
         author: "@JohnDoe",
         category: "Fantasy",
         date: "12/24/2025 (Today)",
@@ -95,7 +113,7 @@ const posts = [
         title: "The Whispering Village",
         description:
             "Lorem ipsum dolor sit amet conse. Dignim est fusce quam lignt in nascent. Edornret et qian amet congue ormar haste pellentque habitant.",
-        image: "https://staging1.plaidlibs.com/static/images/village-thumbnail.png",
+        image: pressThumbnail,
         author: "@JohnDoe",
         category: "Fantasy",
         date: "12/24/2025 (Today)",
@@ -104,7 +122,7 @@ const posts = [
         title: "The Whispering Village",
         description:
             "Lorem ipsum dolor sit amet conse. Dignim est fusce quam lignt in nascent. Edornret et qian amet congue ormar haste pellentque habitant.",
-        image: "https://staging1.plaidlibs.com/static/images/village-thumbnail.png",
+        image: pressThumbnail,
         author: "@JohnDoe",
         category: "Fantasy",
         date: "12/24/2025 (Today)",
@@ -130,7 +148,7 @@ const Discover = () => {
                     </div>
                     <div className="p-4 md:p-6 lg:p-10 flex justify-center">
                         <img
-                            src="https://staging1.plaidlibs.com/static/images/discover-plaid-pegasus.png"
+                            src={heroImg}
                             alt="Hero Character"
                             className="w-64 sm:w-72 md:w-80 lg:w-96 xl:w-[580px] h-auto object-contain"
                         />
@@ -197,7 +215,7 @@ const Discover = () => {
                 </div>
                 <div className="absolute bottom-0 right-0 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/why_create.png"
+                        src={trendingMask}
                         alt="Decoration"
                         className="w-28 md:w-40 lg:w-52"
                     />
@@ -206,7 +224,7 @@ const Discover = () => {
 
             <section
                 className="relative bg-cover bg-center bg-no-repeat py-28 md:py-32 px-6 md:px-12"
-                style={{ backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")' }}
+                style={{ backgroundImage: `url(${discoverBg})` }}
             >
                 <div className="relative z-10 max-w-7xl mx-auto text-center">
                     <h2 className="text-3xl md:text-5xl font-bold mb-6 text-black dark:text-white font-[YoungSerif]">
@@ -261,7 +279,7 @@ const Discover = () => {
                 {/* Torn Edge Decoration */}
                 <div className="hidden md:block absolute top-10 left-[16%] z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png"
+                        src={pressMask}
                         alt="Decoration"
                         className="w-28 md:w-40 lg:w-52"
                     />
@@ -320,13 +338,13 @@ const Discover = () => {
             <section
                 className="relative bg-cover bg-center bg-no-repeat py-44 px-6"
                 style={{
-                    backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/mini_section_bg.png")',
+                    backgroundImage: `url(${discoverBg})`,
                 }}
             >
                 {/* Top Right Torn Edge */}
-                <div className="hidden absolute top-0 right-20 z-0 w-28 md:w-36 lg:w-52">
+                <div className="hidden md:block absolute top-0 right-20 z-0 w-28 md:w-36 lg:w-52">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/why_contribute.png"
+                        src={discoverCreateShareMask}
                         alt="Why Contribute Scratch"
                         className="w-full h-auto"
                     />
@@ -353,7 +371,7 @@ const Discover = () => {
                     <div className="md:w-1/3 relative flex justify-center">
                         <div className="relative w-[250px] h-[280px] rounded-full border-[5px] border-[#7c2222] overflow-hidden z-10">
                             <img
-                                src="https://staging1.plaidlibs.com/static/images/ripped-border.png"
+                                src={discoverCreateShare}
                                 alt="Professor"
                                 className="w-full h-full object-cover"
                             />
