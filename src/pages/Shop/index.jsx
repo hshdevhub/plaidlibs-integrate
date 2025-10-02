@@ -2,6 +2,7 @@ import React from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import ComingSoon from "@/assets/static/coming_soon.png";
 
 const Shop = () => {
     return (
@@ -20,11 +21,11 @@ const Shop = () => {
                 </div>
             </PageBanner>
 
-            <section className="pt-16 px-6">
+            <section className="pt-36 px-6">
                 <div className="max-w-4xl mx-auto text-center">
                     <div className="flex justify-center">
                         <img
-                            src="https://staging1.plaidlibs.com/static/images/duck-coming-soon.png"
+                            src={ComingSoon}
                             alt="Coming Soon"
                             className="w-64 md:w-80 mb-6"
                         />
