@@ -4,6 +4,15 @@ import { FaCheckCircle, FaSmile, FaUsers } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import PageBanner from "../../components/common/PageBanner";
 import { FaPenRuler } from "react-icons/fa6";
+import aboutHero from "@/assets/static/about_hero.png";
+import aboutBg from "@/assets/static/create_what_bg.png";
+import aboutHeroMask from "@/assets/static/about_hero_mask.png";
+import aboutMeetMacquipMask from "@/assets/static/about_meet_macquip_mask.png";
+import meetMacquip from "@/assets/static/about_meet_macquip.png";
+import meetMacquipBg from "@/assets/static/about_meet_macquip_bg.png";
+import joinPlaidlib from "@/assets/static/about_join_plaidlib.png";
+import joinPlaidlibBg from "@/assets/static/about_join_plaidlib_bg.png";
+import aboutVisionMask from "@/assets/static/about_vision_mask.png";
 
 const AboutUs = () => {
   return (
@@ -37,9 +46,9 @@ const AboutUs = () => {
           </div>
 
           <div className="relative w-full md:w-1/3 flex items-center justify-center px-5">
-            <div className="absolute hidden md:block w-92 h-76 bg-[#A72939]/80 rotate-6 -z-10 rounded-xl" />
+            <div className="absolute hidden md:block w-90 h-76 bg-[#A72939]/80 -rotate-6 -z-10 rounded-xl" />
             <img
-              src="https://staging1.plaidlibs.com/static/images/writer-at-computer.png"
+              src={aboutHero}
               alt="Writer using PlaidLibs"
               className="relative w-full max-w-md rounded-xl shadow-lg z-10"
             />
@@ -49,11 +58,11 @@ const AboutUs = () => {
 
       <section
         className="relative bg-cover bg-center bg-no-repeat py-44 md:py-64 px-6 md:px-12"
-        style={{ backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")' }}
+        style={{ backgroundImage: `url(${aboutBg})` }}
       >
         {/* Top Left Torn Image */}
         <img
-          src="https://staging1.plaidlibs.com/static/images/scratches/top_rated_stories.png"
+          src={aboutHeroMask}
           alt="Top Rated Overlay"
           className="absolute hidden md:block top-0 left-0 w-32 md:w-48 lg:w-64 z-0"
         />
@@ -104,7 +113,7 @@ const AboutUs = () => {
         {/* Top Torn Edge Image (Moved to Top Right) */}
         <div className="absolute top-0 right-0 w-full z-0 flex justify-end">
           <img
-            src="https://staging1.plaidlibs.com/static/images/scratches/staff_picks.png"
+            src={aboutMeetMacquipMask}
             alt="Torn Edge"
             className="w-28 md:w-40 lg:w-52"
           />
@@ -117,12 +126,12 @@ const AboutUs = () => {
               <div
                 className="absolute inset-0 bg-no-repeat bg-center bg-contain"
                 style={{
-                  backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/macquip-character-background.png")',
+                  backgroundImage: `url(${meetMacquipBg})`,
                   zIndex: 0,
                 }}
               ></div>
               <img
-                src="https://staging1.plaidlibs.com/static/images/macquip-character.png"
+                src={meetMacquip}
                 alt="MacQuip Character"
                 className="relative max-h-[440px] z-10"
               />
@@ -147,11 +156,11 @@ const AboutUs = () => {
 
       <section
         className="relative bg-cover bg-center bg-no-repeat py-44 md:py-64 px-6 md:px-12"
-        style={{ backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")' }}
+        style={{ backgroundImage: `url(${aboutBg})` }}
       >
         {/* Top Left Torn Image */}
         <img
-          src="https://staging1.plaidlibs.com/static/images/scratches/images_gallery.png"
+          src={aboutVisionMask}
           alt="Mission Overlay"
           className="absolute hidden md:block top-0 left-0 w-32 md:w-48 lg:w-64 z-0"
         />
@@ -237,12 +246,12 @@ const AboutUs = () => {
             <div
               className="absolute inset-0 bg-no-repeat bg-center bg-contain"
               style={{
-                backgroundImage: `url("https://staging1.plaidlibs.com/static/images/plaid-character-background.png")`,
+                backgroundImage: `url(${joinPlaidlibBg})`,
                 zIndex: 0,
               }}
             />
             <img
-              src="https://staging1.plaidlibs.com/static/images/plaid-character.png"
+              src={joinPlaidlib}
               alt="Plaid Character"
               className="relative max-h-[500px] z-10"
             />
