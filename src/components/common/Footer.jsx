@@ -7,7 +7,7 @@ import { useTheme } from "../../hooks/ThemeContext";
 import { useNavigate } from "react-router-dom";
 import { FaFacebook, FaLinkedin, FaYoutube, FaPinterest } from "react-icons/fa";
 import { BsTwitterX } from "react-icons/bs";
-import footerLogo from '@/assets/static/footer_logo.png';
+import footerLogo from '@/assets/static/logo.png';
 import footerNewsletterLogo from '@/assets/static/footer_newsletter_logo.png';
 import footerBg from '@/assets/static/footer_bg.png';
 import footerLeftArt from '@/assets/static/footer_left_art.png';
@@ -58,9 +58,9 @@ const Footer = () => {
           <img
             src={footerLogo}
             alt="PlaidLibs"
-            className="h-28 max-w-fit"
+            className="h-18 max-w-fit my-4"
           />
-          <h2 className="text-xl font-bold mb-2">PlaidLibs</h2>
+          {/* <h2 className="text-xl font-bold mb-2">PlaidLibs</h2> */}
           <p className="text-sm text-white/80 mb-4">
             PlaidLibs is an interactive space where you can read, write and share stories with an engaged audience. Whether you're a writer or reader, there's something for everyone.
           </p>

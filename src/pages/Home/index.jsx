@@ -224,7 +224,7 @@ const Home = () => {
           src={heroConnector}
           alt=""
           aria-hidden
-          className="absolute w-full z-5 -mt-2"
+          className="absolute w-full z-5 -mt-2 hidden md:block"
         />
       </div>
 

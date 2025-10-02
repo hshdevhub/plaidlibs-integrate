@@ -2,6 +2,11 @@ import React from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
 import { FaPaintBrush, FaFileAlt, FaCogs } from "react-icons/fa";
+import createHero from "@/assets/static/create_hero.png";
+import createHeroScratch from "@/assets/static/create_why_create_scratch.png"
+import whyCreate from "@/assets/static/create_why_create.png"
+import createWhatBg from "@/assets/static/create_what_bg.png";
+import createWhatMask from "@/assets/static/create_what_mask.png";
 
 const Create = () => {
     return (
@@ -24,14 +29,14 @@ const Create = () => {
             </PageBanner>
 
             <section className="relative w-full py-8 px-4 bg-white dark:bg-[#1a1a1a]">
-                <div className="max-w-7xl mx-auto relative">
+                <div className="max-w-7xl mx-auto relative -mt-28 z-100">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/create-interface.png"
+                        src={createHero}
                         alt="Create Interface"
                         className="w-full h-auto object-cover shadow-xl bg-white dark:bg-[#1f1f1f] rounded-3xl"
                     />
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/why_create.png"
+                        src={createHeroScratch}
                         alt="Why Create Scratch"
                         className="absolute z-10 w-24 sm:w-32 md:w-44 lg:w-52 xl:w-56 bottom-0 right-0 translate-x-0 translate-y-0 md:translate-x-24 md:translate-y-24 lg:translate-x-26 lg:translate-y-26 hidden md:block"
                     />
@@ -59,7 +64,7 @@ const Create = () => {
 
                     <div className="flex justify-center">
                         <img
-                            src="https://staging1.plaidlibs.com/static/images/creator-illustration.png"
+                            src={whyCreate}
                             alt="Creator Illustration"
                             className="rounded-lg shadow-lg w-full max-w-md"
                         />
@@ -69,12 +74,12 @@ const Create = () => {
 
             <section
                 className="relative bg-cover bg-center bg-no-repeat py-48 px-6"
-                style={{ backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/mini_section_bg.png")' }}
+                style={{ backgroundImage: `url(${createWhatBg})` }}
             >
                 <img
-                    src="https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png"
+                    src={createWhatMask}
                     alt="Decorative Scratch"
-                    className="absolute bottom-0 left-0 w-24 md:w-36 lg:w-48 z-0"
+                    className="absolute bottom-0 left-0 md:-bottom-20 md:left-10 w-24 md:w-36 lg:w-64 z-0"
                 />
 
                 <div className="max-w-7xl mx-auto relative z-10 text-center">
