@@ -5,6 +5,9 @@ import PageBanner from "../../components/common/PageBanner";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { FaSearch } from "react-icons/fa";
+import favBadge from "@/assets/static/home_smart_pick_fav_badge.png";
+import MacQuipLogo from "@/assets/static/macquip_logo.png";
+import sectionBg from "@/assets/static/create_what_bg.png";
 
 const validationSchema = Yup.object().shape({
     term: Yup.string().required("Term is required"),
@@ -158,12 +161,12 @@ const Plaidtionary = () => {
                 </div>
             </PageBanner>
 
-            <section className="px-6">
+            <section className="px-6 pt-28">
                 <div className="max-w-4xl mx-auto">
                     <div className="flex items-center gap-4 mb-8">
-                        <img src="https://staging1.plaidlibs.com/static/images/macquip-avatar.png" alt="MacQuip" className="w-10 h-10 rounded-full" />
+                        <img src={MacQuipLogo} alt="MacQuip" className="w-10 h-10 rounded-full" />
                         <h3 className="text-2xl font-bold text-[#1f1f1f] dark:text-white">MacQuip's Picks</h3>
-                        <img src="https://staging1.plaidlibs.com/static/images/macquip-badge.png" alt="Badge" className="ml-auto w-12" />
+                        <img src={favBadge} alt="Badge" className="ml-auto w-12" />
                     </div>
                     {filteredPicks.length > 0 ? (
                         filteredPicks.map((item) => <MacquipCard key={item.id} data={item} />)
@@ -179,7 +182,7 @@ const Plaidtionary = () => {
             <section
                 className="relative py-64 px-6 bg-cover bg-center bg-no-repeat"
                 style={{
-                    backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")',
+                    backgroundImage: `url(${sectionBg})`,
                 }}
             >
                 <div className="max-w-3xl mx-auto relative z-10">
