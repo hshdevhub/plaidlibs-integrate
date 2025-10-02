@@ -3,11 +3,22 @@ import Layout from "../../components/Layout/LandingLayout";
 import { FaHeart, FaStar, FaTrophy } from "react-icons/fa";
 import PageBanner from "../../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import sectionBg from "@/assets/static/create_what_bg.png";
+import user1 from "@/assets/static/contribute_user1.png";
+import pickImg from "@/assets/static/discover_featured1.png";
+import favBadge from "@/assets/static/home_smart_pick_fav_badge.png";
+import macquipLogo from "@/assets/static/macquip_logo.png";
+import communityMask from "@/assets/static/macquip_community_mask.png";
+import community1 from "@/assets/static/macquip_community1.png";
+import community2 from "@/assets/static/macquip_community2.png";
+import community3 from "@/assets/static/macquip_community3.png";
+import community4 from "@/assets/static/macquip_community4.png";
+
 
 const communityPicks = [
     {
         id: 1,
-        image: "https://staging1.plaidlibs.com/static/images/mystery-book.png",
+        image: community1,
         title: "The Mystery Of The Missing Punctuation",
         description: "A detective story where grammar holds the key to solving the case!",
         rating: "4.9/5.0",
@@ -17,7 +28,7 @@ const communityPicks = [
     },
     {
         id: 2,
-        image: "https://staging1.plaidlibs.com/static/images/mystery-doll.png",
+        image: community2,
         title: "The Curious Case Of The Silent Doll",
         description: "A suspenseful tale surrounding a mysterious silent doll.",
         rating: "4.8/5.0",
@@ -27,7 +38,7 @@ const communityPicks = [
     },
     {
         id: 3,
-        image: "https://staging1.plaidlibs.com/static/images/mystery-creature.png",
+        image: community3,
         title: "The Whispering Creature",
         description: "A mythological story featuring a creature only heard in whispers.",
         rating: "5.0/5.0",
@@ -37,7 +48,7 @@ const communityPicks = [
     },
     {
         id: 4,
-        image: "https://staging1.plaidlibs.com/static/images/mystery-gentleman.png",
+        image: community4,
         title: "The Disappearing Gentleman",
         description: "A stylish mystery about a gentleman who vanished into thin air.",
         rating: "4.7/5.0",
@@ -62,25 +73,27 @@ const MacQuip = () => {
                 </div>
             </PageBanner>
 
-            <section className="py-16 px-4 bg-white dark:bg-[#1a1a1a]">
+            <section className="py-16 px-4 bg-white dark:bg-[#1a1a1a] md:mt-24">
                 <div className="max-w-6xl mx-auto">
                     <h2 className="text-3xl md:text-5xl text-center font-bold mb-8 text-[#1f1f1f] dark:text-white font-[YoungSerif]">
                         Featured Pick Of The Week
                     </h2>
 
-                    <div className="rounded-2xl border border-red-600 border-opacity-25 shadow-md bg-[url('https://staging1.plaidlibs.com/static/images/section_bg.png')] bg-cover">
+                    <div className={`rounded-2xl border border-red-600 border-opacity-25 shadow-md bg-[url(${sectionBg})] bg-center`}
+                        style={{ backgroundImage: `url(${sectionBg})` }}
+                    >
                         <div className="flex flex-col md:flex-row">
                             {/* Left Image */}
                             <div className="md:w-1/3 w-full md:h-auto">
                                 <div className="h-full w-full relative">
                                     <img
-                                        src="https://staging1.plaidlibs.com/static/images/talking-scarf.png"
+                                        src={pickImg}
                                         alt="The Legend Of The Talking Scarf"
                                         className="w-full rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none"
                                     />
-                                    <div className="absolute top-2 right-2">
+                                    <div className="absolute top-0 right-2">
                                         <img
-                                            src="https://staging1.plaidlibs.com/static/images/macquip-badge.png"
+                                            src={favBadge}
                                             alt="MacQuip Pick"
                                             className="w-16 md:w-16"
                                         />
@@ -93,7 +106,7 @@ const MacQuip = () => {
                                 <div>
                                     <div className="flex items-center gap-3">
                                         <img
-                                            src="https://staging1.plaidlibs.com/static/images/user-john.png"
+                                            src={user1}
                                             alt="John Doe"
                                             className="w-10 h-10 rounded-full"
                                         />
@@ -128,7 +141,7 @@ const MacQuip = () => {
 
                                 <div className="flex items-start gap-3 bg-gray-100 dark:bg-[#2a2a2a] p-4 rounded mt-6">
                                     <img
-                                        src="https://staging1.plaidlibs.com/static/images/macquip-small.png"
+                                        src={macquipLogo}
                                         alt="MacQuip"
                                         className="w-9 h-9 rounded-full"
                                     />
@@ -145,7 +158,7 @@ const MacQuip = () => {
             <section
                 className="relative py-44 px-6 bg-cover bg-center bg-no-repeat bg-white dark:bg-[#1a1a1a]"
                 style={{
-                    backgroundImage: "url('https://staging1.plaidlibs.com/static/images/section_bg.png')",
+                    backgroundImage: `url(${sectionBg})`,
                 }}
             >
                 <div className="max-w-6xl mx-auto">
@@ -188,7 +201,7 @@ const MacQuip = () => {
                 {/* Torn Edge Decoration */}
                 <div className="absolute bottom-0 left-100 w-32 md:w-48 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png"
+                        src={communityMask}
                         alt="Scratch"
                         className="w-full h-auto"
                     />
