@@ -4,6 +4,8 @@ import { FaChevronDown } from "react-icons/fa"; // Add this at the top if not al
 import { MdEmail, MdPhone } from "react-icons/md";
 import PageBanner from "../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import sectionBg from "@/assets/static/create_what_bg.png";
+import mask from "@/assets/static/faq_mask.png";
 
 const faqs = [
   {
@@ -112,7 +114,7 @@ const Faq = () => {
 
 
       {/* Search Section */}
-      <section className="py-10">
+      <section className="pt-16 md:mt-24">
         <div className="max-w-5xl mx-auto px-4 text-center">
           <h2 className="text-2xl md:text-3xl font-bold mb-6 text-[#1f1f1f] dark:text-white">
             Find Answers To Common Questions
@@ -149,7 +151,7 @@ const Faq = () => {
       <section
         className="relative py-48 px-6 bg-cover bg-center"
         style={{
-          backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")',
+          backgroundImage: `url(${sectionBg})`,
         }}
       >
         <div className="max-w-5xl mx-auto">
@@ -187,7 +189,7 @@ const Faq = () => {
         {/* Torn Image - Top Right */}
         <div className="hidden md:block absolute top-0 right-60 z-0">
           <img
-            src="https://staging1.plaidlibs.com/static/images/scratches/staff_picks.png"
+            src={mask}
             alt="Torn Decoration"
             className="w-32 md:w-44 lg:w-56"
           />
