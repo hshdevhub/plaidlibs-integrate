@@ -4,6 +4,8 @@ import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
 import { Formik } from "formik";
 import * as Yup from "yup";
+import sectionBg from "@/assets/static/create_what_bg.png";
+import mask from "@/assets/static/report_mask.png";
 
 const ReportContent = () => {
     const validationSchema = Yup.object().shape({
@@ -44,7 +46,7 @@ const ReportContent = () => {
                 {/* Top Torn Edge Decoration */}
                 <div className="hidden md:block absolute top-0 right-20 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/report_scratch.png"
+                        src={mask}
                         alt="Torn Edge"
                         className="w-32 md:w-48 lg:w-64"
                     />
@@ -55,7 +57,7 @@ const ReportContent = () => {
                     <div
                         className="rounded-lg shadow-lg p-8 relative bg-center bg-no-repeat"
                         style={{
-                            backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")',
+                            backgroundImage: `url(${sectionBg})`,
                         }}
                     >
                         {/* Corner Decorations */}
