@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Layout from "../../components/Layout/LandingLayout";
+import sectionBg from "@/assets/static/create_what_bg.png";
+import eventHero from "@/assets/static/event_hero.png";
 
 const SeasonalEvents = ({ featuredEvent, upcomingEvents }) => {
     const hasEvents = upcomingEvents && upcomingEvents.length > 0;
@@ -36,7 +38,7 @@ const SeasonalEvents = ({ featuredEvent, upcomingEvents }) => {
             {/* Featured Event */}
             <section
                 className="py-20 bg-cover bg-center bg-no-repeat"
-                style={{ backgroundImage: "url('https://staging1.plaidlibs.com/static/images/section_bg.png')" }}
+                style={{ backgroundImage: `url(${sectionBg})` }}
             >
                 <div className="max-w-7xl mx-auto px-4">
                     <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
@@ -75,7 +77,7 @@ const SeasonalEvents = ({ featuredEvent, upcomingEvents }) => {
                         {/* Image */}
                         <div className="w-full lg:w-1/2 text-center">
                             <img
-                                src="https://staging1.plaidlibs.com/media/events/st-patricks-character.png"
+                                src={eventHero}
                                 alt="First Test Event"
                                 className="w-full max-w-md mx-auto"
                             />
