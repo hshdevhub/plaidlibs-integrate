@@ -8,6 +8,7 @@ import webRightDark from "../../assets/dark/landing-top-right.png";
 import { useTheme } from "../../hooks/ThemeContext";
 import { NavLink } from "react-router-dom";
 import Footer from "../common/Footer";
+import Logo from "@/assets/static/logo.png";
 import { FaUser } from "react-icons/fa";
 
 const Layout = ({ children }) => {
@@ -44,7 +45,7 @@ const Layout = ({ children }) => {
           {/* Logo on the left */}
           <div className="flex items-center gap-2">
             <img
-              src={'https://staging1.plaidlibs.com/static/images/logo.png'}
+              src={Logo}
               alt="Logo"
               className="h-12 md:h-16"
             />

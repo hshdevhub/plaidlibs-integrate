@@ -5,12 +5,40 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useNavigate } from "react-router-dom";
 import Autoplay from "embla-carousel-autoplay";
 import { FaThumbsUp } from "react-icons/fa";
+import heroBg from '@/assets/static/home_hero_bg.png';
+import heroCharacter from '@/assets/static/home_hero_character.png';
+import heroScratch from '@/assets/static/home_hero_scratch.png';
+import heroConnector from '@/assets/static/home_hero_layer.png';
+import whatIsPlaidLibs from '@/assets/static/home_what_is_plaidlibs.png';
+import whatIsPlaidLibsMask from '@/assets/static/home_what_is_plaidlib_mask.png';
+import topRatedBg from '@/assets/static/home_top_rated_bg.png';
+import topRatedOverlay from '@/assets/static/home_top_rated_overlay.png';
+import topRatedEvelyn from '@/assets/static/home_top_rated_evelyn.jpg';
+import topRatedDaniel from '@/assets/static/home_top_rated_daniel.jpg';
+import topRatedEvelyn2 from '@/assets/static/home_top_rated_evelyn2.jpg';;
+import staffPicksOverlay from '@/assets/static/home_staff_picks_overlay.png';
+import staffPicksFavBadge from '@/assets/static/home_smart_pick_fav_badge.png';
+import staffPicksImg1 from '@/assets/static/home_smart_pick_1.png';
+import staffPicksImg2 from '@/assets/static/home_smart_pick_2.png';
+import topRatedGalleryBg from '@/assets/static/home_top_rated_gallery_bg.png';
+import topRatedGalleryMask from '@/assets/static/home_top_rated_gallery_mask.png';
+import gallery1 from '@/assets/static/home_gallery_1.png';
+import gallery2 from '@/assets/static/home_gallery_2.png';
+import gallery3 from '@/assets/static/home_gallery_3.png';
+// import gallery4 from '@/assets/static/home_gallery_4.png';
+import gallery5 from '@/assets/static/home_gallery_5.png';
+import gallery6 from '@/assets/static/home_gallery_6.png';
+import member1 from '@/assets/static/home_community_member_1.png';
+import member2 from '@/assets/static/home_community_member_2.png';
+import member3 from '@/assets/static/home_community_member_3.png';
+import member4 from '@/assets/static/home_community_member_4.png';
 
 const topRatedStories = [
   {
     name: "Evelyn Hart",
     title: "The Clockmaker's Secret",
     date: "01/25/2025",
+    avatar: topRatedEvelyn,
     summary:
       "In a quiet town where time seemed to stand still, an old clockmaker held a secret that could change the past—or rewrite the future.",
   },
@@ -18,6 +46,7 @@ const topRatedStories = [
     name: "Daniel Cross",
     title: "Whispers in the Library",
     date: "01/25/2025",
+    avatar: topRatedDaniel,
     summary:
       "In a quiet town where time seemed to stand still, an old clockmaker held a secret that could change the past—or rewrite the future.",
   },
@@ -25,6 +54,7 @@ const topRatedStories = [
     name: "Evelyn Hart",
     title: "The Traveler's Journal",
     date: "01/25/2025",
+    avatar: topRatedEvelyn2,
     summary:
       "In a quiet town where time seemed to stand still, an old clockmaker held a secret that could change the past—or rewrite the future.",
   },
@@ -32,44 +62,44 @@ const topRatedStories = [
 
 const staffPicks = [
   {
-    image: "https://staging1.plaidlibs.com/static/images/staff-pick1.png",
-    badge: "https://staging1.plaidlibs.com/static/images/fav_badge.png",
+    image: staffPicksImg2,
+    badge: staffPicksFavBadge,
     title: "Echoes Of The Past",
     description:
       "An archaeologist uncovers an ancient artifact that echoes with whispers from a civilization lost to time.",
     author: "John Doe",
     date: "01/25/2025",
-    avatar: "https://staging1.plaidlibs.com/static/images/avatar3.png",
+    avatar: topRatedEvelyn,
   },
   {
-    image: "https://staging1.plaidlibs.com/static/images/staff-pick2.png",
-    badge: "https://staging1.plaidlibs.com/static/images/fav_badge.png",
+    image: staffPicksImg1,
+    badge: staffPicksFavBadge,
     title: "The Clockmaker's Secret",
     description:
       "A mysterious timepiece leads a young watchmaker into a secret that could change the path of history.",
     author: "John Doe",
     date: "01/25/2025",
-    avatar: "https://staging1.plaidlibs.com/static/images/avatar2.png",
+    avatar: topRatedDaniel
   },
   {
-    image: "https://staging1.plaidlibs.com/static/images/staff-pick1.png",
-    badge: "https://staging1.plaidlibs.com/static/images/fav_badge.png",
+    image: staffPicksImg2,
+    badge: staffPicksFavBadge,
     title: "Echoes Of The Past",
     description:
       "An archaeologist uncovers an ancient artifact that echoes with whispers from a civilization lost to time.",
     author: "John Doe",
     date: "01/25/2025",
-    avatar: "https://staging1.plaidlibs.com/static/images/avatar3.png",
+    avatar: topRatedEvelyn,
   },
   {
-    image: "https://staging1.plaidlibs.com/static/images/staff-pick2.png",
-    badge: "https://staging1.plaidlibs.com/static/images/fav_badge.png",
+    image: staffPicksImg1,
+    badge: staffPicksFavBadge,
     title: "The Clockmaker's Secret",
     description:
       "A mysterious timepiece leads a young watchmaker into a secret that could change the path of history.",
     author: "John Doe",
     date: "01/25/2025",
-    avatar: "https://staging1.plaidlibs.com/static/images/avatar2.png",
+    avatar: topRatedDaniel
   },
 ];
 
@@ -77,28 +107,28 @@ const featuredMembers = [
   {
     name: 'John Doe M.',
     username: '@CreativeStoryteller',
-    image: 'https://staging1.plaidlibs.com/static/images/member1.png',
+    image: member1,
     likes: '50+',
     quote: '"A passionate writer who blends mystery with humor, making every story an adventure."'
   },
   {
     name: 'Daniel Cross',
     username: '@CreativeStoryteller',
-    image: 'https://staging1.plaidlibs.com/static/images/member2.png',
+    image: member2,
     likes: '50+',
     quote: '"A passionate writer who blends mystery with humor, making every story an adventure."'
   },
   {
     name: 'Sara Doug.',
     username: '@CreativeStoryteller',
-    image: 'https://staging1.plaidlibs.com/static/images/member3.png',
+    image: member3,
     likes: '50+',
     quote: '"A passionate writer who blends mystery with humor, making every story an adventure."'
   },
   {
     name: 'Michael Des.',
     username: '@CreativeStoryteller',
-    image: 'https://staging1.plaidlibs.com/static/images/member4.png',
+    image: member4,
     likes: '50+',
     quote: '"A passionate writer who blends mystery with humor, making every story an adventure."'
   }
@@ -152,16 +182,22 @@ const Home = () => {
     <Layout>
       {/* Hero Section */}
       <div
-        className="relative w-full min-h-[800px] md:min-h-[700px] lg:min-h-[650px] bg-cover bg-center bg-no-repeat"
+        className="relative w-full min-h-[800px] md:min-h-[700px] lg:min-h-[650px] bg-cover bg-center bg-no-repeat mb-18"
         style={{
-          backgroundImage: `url("https://staging1.plaidlibs.com/static/images/hero_bg.png")`,
+          backgroundImage: `url(${heroBg})`,
         }}
       >
+        {/* Background tint */}
+        <div className="absolute inset-0 bg-[#F1EFED]/90 dark:bg-black/85 z-0" />
+
+        {/* Scratch decoration */}
         <img
-          src="https://staging1.plaidlibs.com/static/images/scratches/hero_scratch.png"
+          src={heroScratch}
           alt="Scratch Overlay"
           className="absolute top-0 left-0 w-28 md:w-44 lg:w-64 z-0"
         />
+
+        {/* Hero content (above connector) */}
         <div className="relative z-10 max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between h-full w-full pt-24 md:pt-32 px-6 md:px-16 gap-10">
           <div className="text-[#000000] dark:text-white max-w-2xl bg-transparent p-6 md:p-0">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 font-[YoungSerif]">
@@ -176,13 +212,22 @@ const Home = () => {
           </div>
           <div className="p-4 md:p-6 lg:p-10 flex justify-center">
             <img
-              src="https://staging1.plaidlibs.com/static/images/hero_charactor.png"
+              src={heroCharacter}
               alt="Hero Character"
               className="w-64 sm:w-72 md:w-80 lg:w-96 xl:w-[480px] h-auto object-contain"
             />
           </div>
         </div>
+
+        {/* Bottom connector behind hero content */}
+        <img
+          src={heroConnector}
+          alt=""
+          aria-hidden
+          className="absolute w-full z-5 -mt-2"
+        />
       </div>
+
 
       {/* What is Plaidlibs Section */}
       <section className="w-full max-w-7xl mx-auto px-6 pt-0">
@@ -190,7 +235,7 @@ const Home = () => {
           <div className="relative w-full md:w-1/2 flex items-center justify-center">
             <div className="absolute hidden md:block w-96 h-96 bg-[#A72939]/80 rotate-6 -z-10 rounded-xl" />
             <img
-              src="https://staging1.plaidlibs.com/static/images/vintage-writer.png"
+              src={whatIsPlaidLibs}
               alt="Reflection Visual"
               className="relative w-full max-w-sm rounded-xl shadow-lg z-10"
             />
@@ -215,7 +260,7 @@ const Home = () => {
               More About Us
             </button>
             <img
-              src="https://staging1.plaidlibs.com/static/images/scratches/what_is_plaidlib.png"
+              src={whatIsPlaidLibsMask}
               alt="Decoration"
               className="absolute bottom-0 right-0 w-24 md:w-32 lg:w-40 opacity-80"
             />
@@ -226,10 +271,10 @@ const Home = () => {
       {/* Top-Rated Stories Section */}
       <section
         className="relative bg-cover bg-center bg-no-repeat py-44 px-6 md:px-12"
-        style={{ backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")' }}
+        style={{ backgroundImage: `url(${topRatedBg})` }}
       >
         <img
-          src="https://staging1.plaidlibs.com/static/images/scratches/top_rated_stories.png"
+          src={topRatedOverlay}
           alt="Top Rated Overlay"
           className="absolute hidden md:block top-0 left-0 w-32 md:w-48 lg:w-64 z-0"
         />
@@ -247,8 +292,11 @@ const Home = () => {
                 className="bg-white dark:bg-[#1f1f1f] rounded-xl shadow-md p-6 flex flex-col h-full text-left"
               >
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-600" />
-                  <div>
+                  <img
+                    src={story.avatar}
+                    alt={story.name}
+                    className="w-10 h-10 rounded-full object-cover"
+                  />                  <div>
                     <h5 className="font-bold text-black dark:text-white mb-0">{story.name}</h5>
                     <small className="text-gray-500 dark:text-gray-400">{story.date}</small>
                   </div>
@@ -273,7 +321,7 @@ const Home = () => {
       {/* Staff Picks Section */}
       <section className="w-full relative px-6 pt-6 md:pt-32">
         <img
-          src="https://staging1.plaidlibs.com/static/images/scratches/staff_picks.png"
+          src={staffPicksOverlay}
           alt="Staff Picks Overlay"
           className="absolute right-24 top-0 w-32 md:w-48 lg:w-64 -translate-y-10 translate-x-10 z-0 md:block hidden"
         />
@@ -342,11 +390,11 @@ const Home = () => {
 
       {/* Images Gallery Section */}
       <section
-        className="relative bg-cover bg-center bg-no-repeat py-68 md:py-64 px-6 md:px-12"
-        style={{ backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")' }}
+        className="relative bg-cover bg-center bg-no-repeat py-68 my-12 md:py-64 px-6 md:px-12"
+        style={{ backgroundImage: `url(${topRatedGalleryBg})` }}
       >
         <img
-          src="https://staging1.plaidlibs.com/static/images/scratches/images_gallery.png"
+          src={topRatedGalleryMask}
           alt="Gallery Overlay"
           className="absolute hidden md:block top-34 left-18 w-32 md:w-48 lg:w-64 z-0"
         />
@@ -359,22 +407,22 @@ const Home = () => {
           </p>
           <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 auto-rows-fr">
             <div className="row-span-2">
-              <img src="https://staging1.plaidlibs.com/static/images/gallery6.png" alt="Gallery 2" className="w-full h-full object-cover rounded-xl" />
+              <img src={gallery1} alt="Gallery 2" className="w-full h-full object-cover rounded-xl" />
             </div>
             <div>
-              <img src="https://staging1.plaidlibs.com/static/images/gallery1.png" alt="Gallery 1" className="w-full h-full object-cover rounded-xl" />
+              <img src={gallery2} alt="Gallery 1" className="w-full h-full object-cover rounded-xl" />
             </div>
             <div>
-              <img src="https://staging1.plaidlibs.com/static/images/gallery3.png" alt="Gallery 3" className="w-full h-full object-cover rounded-xl" />
+              <img src={gallery3} alt="Gallery 3" className="w-full h-full object-cover rounded-xl" />
             </div>
             <div>
-              <img src="https://staging1.plaidlibs.com/static/images/gallery4.png" alt="Gallery 4" className="w-full h-full object-cover rounded-xl" />
+              <img src={gallery5} alt="Gallery 4" className="w-full h-full object-cover rounded-xl" />
             </div>
             <div>
-              <img src="https://staging1.plaidlibs.com/static/images/gallery5.png" alt="Gallery 5" className="w-full h-full object-cover rounded-xl" />
+              <img src={gallery6} alt="Gallery 5" className="w-full h-full object-cover rounded-xl" />
             </div>
             {/* <div className="row-span-2">
-              <img src="https://staging1.plaidlibs.com/static/images/gallery6.png" alt="Gallery 6" className="w-full h-full object-cover rounded-xl" />
+              <img src={gallery4} alt="Gallery 6" className="w-full h-full object-cover rounded-xl" />
             </div> */}
           </div>
         </div>
@@ -425,9 +473,6 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-
-
     </Layout>
   );
 };

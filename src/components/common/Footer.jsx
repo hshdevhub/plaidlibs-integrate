@@ -7,6 +7,11 @@ import { useTheme } from "../../hooks/ThemeContext";
 import { useNavigate } from "react-router-dom";
 import { FaFacebook, FaLinkedin, FaYoutube, FaPinterest } from "react-icons/fa";
 import { BsTwitterX } from "react-icons/bs";
+import footerLogo from '@/assets/static/footer_logo.png';
+import footerNewsletterLogo from '@/assets/static/footer_newsletter_logo.png';
+import footerBg from '@/assets/static/footer_bg.png';
+import footerLeftArt from '@/assets/static/footer_left_art.png';
+import footerRightArt from '@/assets/static/footer_right_art.png';
 
 const navLinks = [
   { label: "Community Guidelines", path: "/community-guidelines" },
@@ -32,15 +37,16 @@ const Footer = () => {
       <div className="absolute inset-0 z-0">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url("https://staging1.plaidlibs.com/static/images/footer-background.png")` }}
+          style={{ backgroundImage: `url(${footerBg})` }}
         />
+        <div className="absolute inset-0 bg-[#817E6D] dark:bg-black z-0" />
         <div
           className="absolute top-0 left-0 h-full bg-no-repeat bg-left bg-contain"
-          style={{ backgroundImage: `url("https://staging1.plaidlibs.com/static/images/footer-left-art.png")`, width: '25%' }}
+          style={{ backgroundImage: `url(${footerLeftArt})`, width: '25%' }}
         />
         <div
           className="absolute top-0 right-0 h-full bg-no-repeat bg-right bg-contain"
-          style={{ backgroundImage: `url("https://staging1.plaidlibs.com/static/images/footer-right-art.png")`, width: '25%' }}
+          style={{ backgroundImage: `url(${footerRightArt})`, width: '25%' }}
         />
         <div className="absolute inset-0 bg-[#212121]/80 dark:bg-[#A72939]/30 z-10" />
       </div>
@@ -50,7 +56,7 @@ const Footer = () => {
         {/* Left Section */}
         <div className="md:col-span-3 flex flex-col justify-center max-w-xl mx-auto">
           <img
-            src='https://staging1.plaidlibs.com/static/images/logo.png'
+            src={footerLogo}
             alt="PlaidLibs"
             className="h-28 max-w-fit"
           />
@@ -102,7 +108,7 @@ const Footer = () => {
               className="w-full pl-4 pr-12 py-2 text-black bg-white rounded placeholder:text-gray-500"
             />
             <img
-              src="https://staging1.plaidlibs.com/static/images/mascot.png"
+              src={footerNewsletterLogo}
               alt="Mascot"
               className="absolute -top-10 right-[-20px] h-24 w-auto z-20"
             />
