@@ -2,11 +2,23 @@ import React from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import heroImg from "@/assets/static/contribute_hero.png";
+import heroMask from "@/assets/static/contribute_hero_mask.png";
+import teamImg from "@/assets/static/contribute_team.png";
+import contributeBg from "@/assets/static/create_what_bg.png";
+import contributeMask from "@/assets/static/contribute_inspire_mask.png";
+import user1 from "@/assets/static/contribute_user1.png";
+import user2 from "@/assets/static/contribute_user2.png";
+import user3 from "@/assets/static/contribute_user3.png";
+import rank1 from "@/assets/static/contribute_rank1.png";
+import rank2 from "@/assets/static/contribute_rank2.png";
+import rank3 from "@/assets/static/contribute_rank3.png";
+import startContributing from "@/assets/static/contribute_start.png";
 
 const contributors = [
     {
-        rankImg: "https://staging1.plaidlibs.com/static/images/rank1-icon.png",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-john.png",
+        rankImg: rank1,
+        avatar: user1,
         name: "John Doe",
         handle: "@johndoe",
         badges: 15,
@@ -14,8 +26,8 @@ const contributors = [
         level: "Master",
     },
     {
-        rankImg: "https://staging1.plaidlibs.com/static/images/rank2-icon.png",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-sarah.png",
+        rankImg: rank2,
+        avatar: user2,
         name: "Sarah Smith",
         handle: "@sarahsmith",
         badges: 12,
@@ -23,8 +35,8 @@ const contributors = [
         level: "Expert",
     },
     {
-        rankImg: "https://staging1.plaidlibs.com/static/images/rank3-icon.png",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-alex.png",
+        rankImg: rank3,
+        avatar: user3,
         name: "Alex Yang",
         handle: "@alexyang",
         badges: 9,
@@ -56,14 +68,14 @@ const Contribute = () => {
 
 
             <section className="relative w-full py-8 px-4 bg-white dark:bg-[#1a1a1a]">
-                <div className="max-w-7xl mx-auto relative">
+                <div className="max-w-7xl mx-auto relative -mt-28 z-100">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/contributions-interface.png"
+                        src={heroImg}
                         alt="Create Interface"
                         className="w-full h-auto object-cover shadow-xl bg-white dark:bg-[#1f1f1f] rounded-3xl"
                     />
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/why_create.png"
+                        src={heroMask}
                         alt="Why Create Scratch"
                         className="absolute z-10 w-24 sm:w-32 md:w-44 lg:w-52 xl:w-56 bottom-0 right-0 translate-x-0 translate-y-0 md:translate-x-24 md:translate-y-24 lg:translate-x-26 lg:translate-y-26 hidden md:block"
                     />
@@ -75,7 +87,7 @@ const Contribute = () => {
                     {/* Left Image Section */}
                     <div className="flex justify-center">
                         <img
-                            src="https://staging1.plaidlibs.com/static/images/contribute_image.png"
+                            src={teamImg}
                             alt="Contribute Visual"
                             className=" w-full max-w-md"
                         />
@@ -109,13 +121,13 @@ const Contribute = () => {
             <section
                 className="relative py-32 bg-cover bg-center bg-no-repeat"
                 style={{
-                    backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/mini_section_bg.png")',
+                    backgroundImage: `url(${contributeBg})`,
                 }}
             >
                 {/* Top Left Torn Image */}
                 <div className="hidden md:block absolute top-0 left-44 w-28 md:w-40 lg:w-52 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/top_rated_stories.png"
+                        src={contributeMask}
                         alt="Torn Decoration"
                         className="w-full h-auto"
                     />
@@ -215,7 +227,7 @@ const Contribute = () => {
                     {/* Right Image */}
                     <div className="text-center">
                         <img
-                            src="https://staging1.plaidlibs.com/static/images/plaid-warrior.png"
+                            src={startContributing}
                             alt="Plaid Warrior"
                             className="w-full max-w-sm mx-auto"
                         />
