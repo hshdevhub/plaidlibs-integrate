@@ -3,6 +3,7 @@ import Layout from "../components/Layout/LandingLayout";
 import PageBanner from "../components/common/PageBanner";
 import { FaCheck } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import mask from "@/assets/static/faq_mask.png";
 
 const TermsOfService = () => {
   return (
@@ -21,7 +22,7 @@ const TermsOfService = () => {
         </div>
       </PageBanner>
 
-      <div className="w-full px-6 pt-12">
+      <div className="w-full px-6 pt-12 md:mt-24">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-10">
           <section className="flex-1 text-[#1f1f1f] dark:text-white">
             <h2 className="text-2xl md:text-3xl font-bold mb-6 text-[#A72939]">
@@ -75,7 +76,7 @@ const TermsOfService = () => {
 
           <div className="flex-shrink-0">
             <img
-              src="https://staging1.plaidlibs.com/static/images/scratches/staff_picks.png"
+              src={mask}
               alt="Decoration"
               className="w-32 md:w-44 lg:w-56"
             />

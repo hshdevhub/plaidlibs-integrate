@@ -3,6 +3,7 @@ import Layout from "../components/Layout/LandingLayout";
 import { FaCheck } from "react-icons/fa";
 import PageBanner from "../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import mask from "@/assets/static/faq_mask.png";
 
 const PrivacyPolicy = () => {
   return (
@@ -22,7 +23,7 @@ const PrivacyPolicy = () => {
       </PageBanner>
 
 
-      <div className="w-full px-6 pt-12">
+      <div className="w-full px-6 pt-12 md:mt-24">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-10">
           {/* Content */}
           <section className="flex-1 text-[#1f1f1f] dark:text-white">
@@ -77,7 +78,7 @@ const PrivacyPolicy = () => {
           {/* Image on the right */}
           <div className="flex-shrink-0">
             <img
-              src="https://staging1.plaidlibs.com/static/images/scratches/staff_picks.png"
+              src={mask}
               alt="Decoration"
               className="w-32 md:w-44 lg:w-56"
             />
