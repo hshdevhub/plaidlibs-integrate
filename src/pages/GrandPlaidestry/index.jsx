@@ -2,7 +2,11 @@ import React from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import { FaBolt, FaComment, FaPalette, FaPen, FaShare, FaStar, FaThumbsUp, FaTrophy, FaUsers } from "react-icons/fa"; // Add this at the top if not already
 import PageBanner from "../../components/common/PageBanner";
-
+import sectionBg from "@/assets/static/create_what_bg.png";
+import heroImg from "@/assets/static/plaidverse_hero.png";
+import heroMask from "@/assets/static/plaidverse_hero_mask.png";
+import entriesMask from "@/assets/static/plaidverse_entries_mask.png";
+import entriesMask2 from "@/assets/static/plaidverse_entries_mask2.png";
 
 const hallOfFameEntries = [
     {
@@ -46,7 +50,7 @@ const GrandPlaidestry = () => {
             </PageBanner>
 
 
-            <section className="w-full max-w-7xl mx-auto px-6 pb-16">
+            <section className="w-full max-w-7xl mx-auto px-6 py-16 md:mt-24">
                 <div className="relative z-10 flex flex-col md:flex-row items-start justify-between text-black dark:text-white gap-8">
                     {/* Text Content */}
                     <div className="w-full md:w-1/2">
@@ -64,7 +68,7 @@ const GrandPlaidestry = () => {
                             <div className="absolute hidden md:block w-80 h-56 bg-[#A72939]/80 rotate-6 -z-10 rounded-xl" />
                             <div className="relative z-10 rounded-xl overflow-hidden shadow-md">
                                 <img
-                                    src="https://staging1.plaidlibs.com/static/images/plaid-collection.png"
+                                    src={heroImg}
                                     alt="Plaid Collection"
                                     className="w-full rounded-xl"
                                 />
@@ -78,13 +82,13 @@ const GrandPlaidestry = () => {
             <section
                 className="relative py-64 bg-cover bg-center bg-no-repeat"
                 style={{
-                    backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")',
+                    backgroundImage: `url(${sectionBg})`,
                 }}
             >
                 {/* Top Torn Edge - Right Aligned */}
                 <div className="absolute top-0 right-0 w-40 md:w-60 z-10">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png"
+                        src={heroMask}
                         alt="Top Torn"
                         className="w-full h-auto"
                     />
@@ -165,7 +169,7 @@ const GrandPlaidestry = () => {
                 {/* Bottom Torn Edge - Left Aligned */}
                 <div className="absolute bottom-0 left-0 w-40 md:w-60 z-10">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/why_create.png"
+                        src={entriesMask}
                         alt="Bottom Torn"
                         className="w-full h-auto"
                     />
@@ -220,7 +224,7 @@ const GrandPlaidestry = () => {
                 {/* Top Right Torn Edge */}
                 <div className="absolute top-0 right-0 z-0 w-40 md:w-64">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/why_contribute.png"
+                        src={entriesMask2}
                         alt="Torn Edge"
                         className="w-full h-auto"
                     />
