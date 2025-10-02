@@ -156,7 +156,7 @@ const Discover = () => {
                 </div>
             </PageBanner>
 
-            <section className="w-full relative px-6 py-6 md:pb-36">
+            <section className="w-full relative px-6 py-6 md:py-36 ">
                 <div className="w-full max-w-6xl mx-auto relative z-10">
                     <h2 className="text-3xl md:text-5xl font-bold text-center mb-4 text-black dark:text-white font-[YoungSerif]">
                         Featured Picks - <span className="text-[#A72939]">Handpicked For You!</span>
