@@ -2,11 +2,22 @@ import React from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import heroMask from "@/assets/static/cl_hero_mask.png";
+import clRankMask from "@/assets/static/cl_rank_mask.png";
+import clRankMask2 from "@/assets/static/cl_rank_mask2.png";
+import clLeaderboard from "@/assets/static/cl_leaderboard.png";
+import user1 from "@/assets/static/contribute_user1.png";
+import user2 from "@/assets/static/contribute_user2.png";
+import user3 from "@/assets/static/contribute_user3.png";
+import rank1 from "@/assets/static/contribute_rank1.png";
+import rank2 from "@/assets/static/contribute_rank2.png";
+import rank3 from "@/assets/static/contribute_rank3.png";
+import clBg from "@/assets/static/create_what_bg.png";
 
 const contributors = [
     {
-        rankImg: "https://staging1.plaidlibs.com/static/images/rank1-icon.png",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-john.png",
+        rankImg: rank1,
+        avatar: user1,
         name: "John Doe",
         handle: "@johndoe",
         badges: 15,
@@ -14,8 +25,8 @@ const contributors = [
         level: "Master",
     },
     {
-        rankImg: "https://staging1.plaidlibs.com/static/images/rank2-icon.png",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-sarah.png",
+        rankImg: rank2,
+        avatar: user2,
         name: "Sarah Smith",
         handle: "@sarahsmith",
         badges: 12,
@@ -23,8 +34,8 @@ const contributors = [
         level: "Expert",
     },
     {
-        rankImg: "https://staging1.plaidlibs.com/static/images/rank3-icon.png",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-alex.png",
+        rankImg: rank3,
+        avatar: user3,
         name: "Alex Yang",
         handle: "@alexyang",
         badges: 9,
@@ -38,7 +49,7 @@ const leaderboardRanking = [
         rank: "04",
         name: "John Doe",
         handle: "@johndoe",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-john.png",
+        avatar: user1,
         badges: 8,
         contributions: 210,
         level: "Master",
@@ -47,7 +58,7 @@ const leaderboardRanking = [
         rank: "05",
         name: "Sarah Smith",
         handle: "@sarahsmith",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-sarah.png",
+        avatar: user2,
         badges: 7,
         contributions: 187,
         level: "Expert",
@@ -56,7 +67,7 @@ const leaderboardRanking = [
         rank: "07",
         name: "Alex Yang",
         handle: "@alexyang",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-alex.png",
+        avatar: user3,
         badges: 6,
         contributions: 165,
         level: "Pro",
@@ -65,7 +76,7 @@ const leaderboardRanking = [
         rank: "08",
         name: "Jennifer Wright",
         handle: "@jenniferw",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-jennifer.png",
+        avatar: user1,
         badges: 4,
         contributions: 130,
         level: "Pro",
@@ -74,7 +85,7 @@ const leaderboardRanking = [
         rank: "09",
         name: "Daniel Clark",
         handle: "@danielc",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-daniel.png",
+        avatar: user2,
         badges: 4,
         contributions: 120,
         level: "Pro",
@@ -83,7 +94,7 @@ const leaderboardRanking = [
         rank: "10",
         name: "Maria Wang",
         handle: "@mariaw",
-        avatar: "https://staging1.plaidlibs.com/static/images/user-maria.png",
+        avatar: user3,
         badges: 3,
         contributions: 115,
         level: "Pro",
@@ -107,11 +118,11 @@ const CommunityLeaderboard = () => {
                 </div>
             </PageBanner>
 
-            <section className="relative py-16 bg-cover bg-center bg-no-repeat">
+            <section className="relative py-16 bg-cover bg-center bg-no-repeat md:mt-24">
                 {/* Top Left Torn Image */}
                 <div className="hidden md:block absolute top-0 right-20 w-28 md:w-40 lg:w-52 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/staff_picks.png"
+                        src={heroMask}
                         alt="Torn Decoration"
                         className="w-full h-auto"
                     />
@@ -178,13 +189,13 @@ const CommunityLeaderboard = () => {
             <section
                 className="relative py-32 bg-cover bg-center bg-no-repeat"
                 style={{
-                    backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/mini_section_bg.png")',
+                    backgroundImage: `url(${clBg})`,
                 }}
             >
                 {/* Top Left Torn Decoration */}
                 <div className="hidden md:block absolute top-0 left-12 w-28 md:w-40 lg:w-52 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/top_rated_stories.png"
+                        src={clRankMask}
                         alt="Torn Decoration"
                         className="w-full h-auto"
                     />
@@ -237,7 +248,7 @@ const CommunityLeaderboard = () => {
 
                 <div className="hidden md:block absolute bottom-0 right-12 w-28 md:w-40 lg:w-52 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png"
+                        src={clRankMask2}
                         alt="Torn Decoration"
                         className="w-full h-auto"
                     />
@@ -265,7 +276,7 @@ const CommunityLeaderboard = () => {
                     <div className="relative w-full md:w-1/3 flex items-center justify-center">
                         <div className="absolute hidden md:block w-96 h-72 bg-[#A72939]/80 rotate-6 -z-10 rounded-xl" />
                         <img
-                            src="https://staging1.plaidlibs.com/static/images/plaid-pegasus-leaderboard.png"
+                            src={clLeaderboard}
                             alt="Reflection Visual"
                             className="relative w-full max-w-md rounded-xl shadow-lg z-10"
                         />
