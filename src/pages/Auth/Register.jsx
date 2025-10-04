@@ -9,6 +9,8 @@ import { useSnackbar } from '../../context/SnackbarContext';
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { signupUser } from '../../redux/slices/authSlice';
+import signupImg from "@/assets/static/signup.png";
+import signupMask from "@/assets/static/signup_mask.png";
 
 const Register = () => {
   const { theme } = useTheme();
@@ -64,7 +66,7 @@ const Register = () => {
   return (
     <div className="flex flex-col md:flex-row h-screen overflow-hidden">
       <div className="hidden md:flex w-1/2 bg-white items-center justify-center sticky top-0 h-screen">
-        <img src='https://staging1.plaidlibs.com/static/images/dragon-knight.png' alt="Login Visual" className="w-full h-full" />
+        <img src={signupImg} alt="Login Visual" className="w-full h-full" />
       </div>
 
       <div className="w-full md:w-1/2 bg-cover bg-center relative h-full md:h-screen overflow-y-auto">
@@ -72,7 +74,7 @@ const Register = () => {
         <div className="max-w-xl mx-auto relative z-10 flex items-center justify-center h-full px-6 md:px-20">
           <div className="w-full max-w-xl text-white">
             <div className="flex items-center justify-end mb-4">
-              <img src='https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png' alt="Logo" className="h-24 dark:h-18 mb-4" />
+              <img src={signupMask} alt="Logo" className="h-24 dark:h-18 mb-4" />
             </div>
             <h2 className="text-5xl font-bold mb-12 text-center text-[#A72939] dark:text-white font-[YoungSerif]">WELCOME</h2>
 

@@ -3,6 +3,13 @@ import Layout from "../../components/Layout/LandingLayout";
 import { FaCheckCircle, FaTimesCircle, FaTrophy } from "react-icons/fa";
 import PageBanner from "../../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import sectionBg from "@/assets/static/create_what_bg.png";
+import sectionHero from "@/assets/static/ab_hero.png";
+import abMask from "@/assets/static/ab_mask.png";
+import abMask2 from "@/assets/static/ab_mask2.png";
+import abUser from "@/assets/static/ab_user.png";
+import abRank from "@/assets/static/contribute_rank1.png";
+import abEndHero from "@/assets/static/ab_endhero.png";
 
 const badges = [
     {
@@ -60,7 +67,7 @@ const AchievementsAndBadges = () => {
                 </div>
             </PageBanner>
 
-            <section className="w-full max-w-7xl mx-auto px-6 pt-16">
+            <section className="w-full max-w-7xl mx-auto px-6 pt-16 md:mt-24">
                 <div className="relative z-10 flex flex-col md:flex-row items-start justify-between text-black dark:text-white px-4 py-12 md:py-20 gap-8">
                     {/* Text Content */}
                     <div className="w-full md:w-1/2">
@@ -76,10 +83,10 @@ const AchievementsAndBadges = () => {
                     <div className="w-full md:w-1/3 relative px-5">
                         <div className="relative w-full flex justify-center items-center">
                             {/* <div className="absolute top-4 left-1 w-full h-full bg-[#A72939]/10 rounded-xl z-0 rotate-3" /> */}
-                            <div className="absolute hidden md:block w-94 h-80 bg-[#A72939]/80 rotate-6 -z-10 rounded-xl" />
+                            <div className="absolute hidden md:block w-94 h-80 bg-[#A72939]/80 -rotate-6 -z-10 rounded-xl" />
                             {/* <div className="absolute top-2 left-2 w-full h-full bg-[#A72939]/20 rounded-xl z-0 rotate-6" /> */}
                             <img
-                                src="https://staging1.plaidlibs.com/static/images/achievement-book.png"
+                                src={sectionHero}
                                 alt="Achievement Book"
                                 className="relative z-10 w-full max-w-md rounded-xl shadow-md"
                             />
@@ -91,13 +98,13 @@ const AchievementsAndBadges = () => {
             <section
                 className="relative py-44 px-6 bg-cover bg-center bg-no-repeat"
                 style={{
-                    backgroundImage: 'url("https://staging1.plaidlibs.com/static/images/section_bg.png")',
+                    backgroundImage: `url(${sectionBg})`,
                 }}
             >
                 {/* Top Torn Edge */}
                 <div className="absolute top-0 right-10 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/report_scratch.png"
+                        src={abMask}
                         alt="Torn Edge"
                         className="w-32 md:w-48 lg:w-64"
                     />
@@ -119,7 +126,7 @@ const AchievementsAndBadges = () => {
                         {/* Image */}
                         <div className="md:w-[260px] h-[360px]">
                             <img
-                                src="https://staging1.plaidlibs.com/static/images/john-contributor.png"
+                                src={abUser}
                                 alt="John Doe"
                                 className="w-full h-full rounded-l-lg"
                             />
@@ -129,7 +136,7 @@ const AchievementsAndBadges = () => {
                         {/* Text Content */}
                         <div className="md:w-2/3 p-6 relative flex flex-col justify-center">
                             <img
-                                src="https://staging1.plaidlibs.com/static/images/excellence-badge.png"
+                                src={abRank}
                                 alt="Excellence Badge"
                                 className="absolute top-4 right-4 w-10"
                             />
@@ -167,7 +174,7 @@ const AchievementsAndBadges = () => {
                 {/* Torn Decoration */}
                 <div className="hidden md:block absolute top-0 left-20 z-0">
                     <img
-                        src="https://staging1.plaidlibs.com/static/images/scratches/top_rated_stories.png"
+                        src={abMask2}
                         alt="Torn Edge"
                         className="w-32 md:w-44 lg:w-56"
                     />
@@ -244,7 +251,7 @@ const AchievementsAndBadges = () => {
                     {/* Right Image */}
                     <div className="md:w-1/3 text-center">
                         <img
-                            src="https://staging1.plaidlibs.com/static/images/plaid-pegasus.png"
+                            src={abEndHero}
                             alt="Plaid Pegasus"
                             className="w-full max-w-sm mx-auto"
                         />

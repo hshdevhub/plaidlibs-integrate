@@ -9,6 +9,8 @@ import { useSnackbar } from '../../context/SnackbarContext';
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchUserProfile, loginUser } from '../../redux/slices/authSlice';
+import LoginImg from "@/assets/static/login.png";
+import LoginMask from "@/assets/static/login_mask.png";
 
 const Login = () => {
   const { theme } = useTheme();
@@ -58,7 +60,7 @@ const Login = () => {
   return (
     <div className="flex flex-col md:flex-row h-screen">
       <div className="hidden md:flex w-1/2 h-screen bg-white items-center justify-center">
-        <img src="https://staging1.plaidlibs.com/static/images/plaidlibs-logo.png" alt="Login Visual" className="w-full h-full" />
+        <img src={LoginImg} alt="Login Visual" className="w-full h-full" />
       </div>
 
       <div className="w-full md:w-1/2 bg-cover bg-center relative h-screen md:h-auto">
@@ -67,7 +69,7 @@ const Login = () => {
           <div className="w-full max-w-xl text-white">
             <div className="flex items-center justify-end mb-4">
               <img
-                src="https://staging1.plaidlibs.com/static/images/scratches/signup_scratch.png"
+                src={LoginMask}
                 alt="Logo"
                 className="h-24 dark:h-18 mb-4"
               />
