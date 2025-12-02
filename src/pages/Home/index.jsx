@@ -199,8 +199,8 @@ const Home = () => {
 
         {/* Hero content (above connector) */}
         <div className="relative z-10 max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between h-full w-full pt-24 md:pt-32 px-6 md:px-16 gap-10">
-          <div className="text-[#000000] dark:text-white max-w-2xl bg-transparent p-6 md:p-0">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 font-[YoungSerif]">
+          <div className="text-[#000000] dark:text-white max-w-2xl md:max-w-xl bg-transparent p-6 md:p-0">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-5xl font-bold mb-6 font-[YoungSerif]">
               Unleash Your Creativity With <span className="text-[#A72939]">PlaidLibs</span>
             </h1>
             <p className="text-sm sm:text-base lg:text-lg mb-6">
@@ -214,7 +214,7 @@ const Home = () => {
             <img
               src={heroCharacter}
               alt="Hero Character"
-              className="w-64 sm:w-72 md:w-80 lg:w-96 xl:w-[480px] h-auto object-contain"
+              className="h-auto object-contain"
             />
           </div>
         </div>
@@ -224,7 +224,7 @@ const Home = () => {
           src={heroConnector}
           alt=""
           aria-hidden
-          className="absolute w-full z-5 -mt-2 hidden md:block"
+          className="absolute w-full z-5 -mt-24 hidden md:block"
         />
       </div>
 
