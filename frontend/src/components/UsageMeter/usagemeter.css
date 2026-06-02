@@ -1,0 +1,19 @@
+.usagemeter{background:#fff;border:1px solid #e8e2d5;border-radius:0.75rem;padding:1.25rem;}
+.dark .usagemeter{background:#2a2a2a;border-color:#3a3a3a;}
+.usagemeter__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.usagemeter__plan{font-family:'YoungSerif',serif;color:#A72939;font-size:1.1rem;}
+.dark .usagemeter__plan{color:#ff6b7d;}
+.usagemeter__sub{color:#888;font-size:0.75rem;}
+.dark .usagemeter__sub{color:#999;}
+.usagemeter__manage{background:#A72939;color:#fff;text-decoration:none;padding:6px 14px;border-radius:0.5rem;font-size:0.8rem;font-weight:600;}
+.usagemeter__manage:hover{background:#8a1d2b;}
+.usagemeter__row{margin-bottom:0.75rem;}
+.usagemeter__label{display:flex;justify-content:space-between;font-size:0.85rem;color:#1f1f1f;margin-bottom:4px;}
+.dark .usagemeter__label{color:#e8e2d5;}
+.usagemeter__bar{height:6px;background:#f0e8d8;border-radius:3px;overflow:hidden;}
+.dark .usagemeter__bar{background:#1f1f1f;}
+.usagemeter__fill{height:100%;border-radius:3px;transition:width 0.3s;}
+.usagemeter__credits{margin-top:0.5rem;font-size:0.8rem;color:#888;}
+.dark .usagemeter__credits{color:#b8b8b8;}
+.usagemeter--compact{padding:0.85rem 1rem;}
+.usagemeter--compact .usagemeter__head{margin-bottom:0.5rem;}

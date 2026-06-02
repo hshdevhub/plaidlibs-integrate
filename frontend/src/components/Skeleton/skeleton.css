@@ -1,0 +1,7 @@
+.skel{display:inline-block;background:linear-gradient(90deg,#efe9db 0%,#f7f2e6 50%,#efe9db 100%);background-size:200% 100%;animation:skelShimmer 1.4s ease-in-out infinite;border-radius:6px;}
+.dark .skel{background:linear-gradient(90deg,#2a2a2a 0%,#3a3a3a 50%,#2a2a2a 100%);}
+.skel--line{display:block;margin-bottom:6px;}
+.skel--block{display:block;border-radius:0.75rem;}
+@keyframes skelShimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+.quipchat--skeleton{pointer-events:none;}
