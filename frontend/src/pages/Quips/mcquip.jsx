@@ -7,15 +7,14 @@ import {
     FaGraduationCap,
     FaMusic
 } from "react-icons/fa";
-import mcquipLogo from "../../../assets/mcquip_logo.png";
-import quipArt from "../../../assets/mcquip_art1.png";
-import mcquipQuoteImg from "../../../assets/mcquip_art2.png";
+import mcquipLogo from "../../assets/mcquip_logo.png";
+import quipArt from "../../assets/mcquip_art1.png";
+import mcquipQuoteImg from "../../assets/mcquip_art2.png";
 import { AiOutlineCodeSandbox } from "react-icons/ai";
 import { BsFillChatRightQuoteFill } from "react-icons/bs";
 import { FaScroll } from "react-icons/fa";
 import { FaVolumeUp } from "react-icons/fa";
-import quipVoicePanel from "../../../assets/macquip_art3.png"; // adjust path as needed
-import PlayCta from "../../../components/PlayCta";
+import quipVoicePanel from "../../assets/macquip_art3.png"; // adjust path as needed
 
 const McQuipDetails = () => {
     const navigate = useNavigate();
@@ -43,8 +42,6 @@ const McQuipDetails = () => {
                     </div>
                 </div>
             </div>
-
-            <PlayCta slug="mcquip" name="McQuip™" />
 
             <div className="mt-12 flex flex-col gap-8">
                 <h2 className="text-2xl md:text-3xl font-bold font-[YoungSerif] text-[#A72939]">Who Is McQuip™?</h2>
@@ -240,7 +237,6 @@ const McQuipDetails = () => {
                     </p>
                 </div>
             </div>
-
         </div>
     );
 };

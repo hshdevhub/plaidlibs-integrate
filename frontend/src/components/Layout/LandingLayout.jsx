@@ -83,7 +83,7 @@ const Layout = ({ children }) => {
           {/* Action buttons on the right */}
           <div className="flex gap-2 mt-3 md:mt-0">
             <NavLink
-              to="/join-the-community"
+              to="/signup"
               className="px-4 py-2 rounded-full border border-black text-black dark:text-white dark:border-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition"
             >
               Join the Community
@@ -229,7 +229,7 @@ const Layout = ({ children }) => {
         </div>
         <div className="p-6 flex flex-col gap-3">
           <NavLink
-            to="/join-the-community"
+            to="/signup"
             className="w-full text-center px-4 py-2 rounded-md bg-black text-white dark:bg-white dark:text-black font-semibold hover:opacity-90 transition"
           >
             Join the Community

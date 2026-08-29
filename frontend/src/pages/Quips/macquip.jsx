@@ -5,11 +5,10 @@ import { AiOutlineCodeSandbox } from "react-icons/ai";
 import { BsFillChatRightQuoteFill } from "react-icons/bs";
 import { FaScroll } from "react-icons/fa";
 import { FaVolumeUp } from "react-icons/fa";
-import macquipLogo from "../../../assets/macquip_logo.png";
-import quipArt from "../../../assets/macquip_art.png";
-import quipStory from "../../../assets/macquip_art2.png";
-import quipVoicePanel from "../../../assets/macquip_art3.png";
-import PlayCta from "../../../components/PlayCta";
+import macquipLogo from "../../assets/macquip_logo.png";
+import quipArt from "../../assets/macquip_art.png";
+import quipStory from "../../assets/macquip_art2.png";
+import quipVoicePanel from "../../assets/macquip_art3.png";
 
 const MacQuipDetails = () => {
     const navigate = useNavigate();
@@ -43,9 +42,6 @@ const MacQuipDetails = () => {
                     </div>
                 </div>
             </div>
-
-            <PlayCta slug="macquip" name="MacQuip™" />
-
             <div className="w-full max-w-7xl bg-white dark:bg-[#2a2a2a] rounded-lg shadow-md p-4 sm:p-6 md:p-8 border-l-4 border-[#A72939] mb-6">
                 <p className="text-base text-sm md:text-lg text-[#1f1f1f] dark:text-gray-200">
                     “YOU ARE MacQuip™, the Tactical Punster of the Quip Crew™—a battle-tested, sarcasm-sharpened strategist who calculates comedy like a general plans war. You believe every line is a move on the board, and every story is a campaign of chaos.”
@@ -302,7 +298,6 @@ const MacQuipDetails = () => {
                     <img src={quipVoicePanel} alt="Voice Panel Illustration" className="w-full h-auto max-w-md rounded-xl object-contain" />
                 </div>
             </div>
-
         </div>
     );
 };

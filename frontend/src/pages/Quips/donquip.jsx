@@ -1,11 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { FaGavel, FaMicrophoneAlt, FaMusic, FaPalette, FaQuoteLeft, FaSignature, FaTimes } from "react-icons/fa";
-import donquipLogo from "../../../assets/donquip_logo.jpg";
+import donquipLogo from "../../assets/donquip_logo.jpg";
 import { AiOutlineInfoCircle } from "react-icons/ai";
-import signatureStyleImage from "../../../assets/donquip_art1.png";
-import donquipImage from "../../../assets/donquip_art2.png";
-import PlayCta from "../../../components/PlayCta";
+import signatureStyleImage from "../../assets/donquip_art1.png";
+import donquipImage from "../../assets/donquip_art2.png";
 
 const DonQuipDetails = () => {
     const navigate = useNavigate();
@@ -33,8 +32,6 @@ const DonQuipDetails = () => {
                     </div>
                 </div>
             </div>
-
-            <PlayCta slug="donquip" name="DonQuip™" />
 
             <div className="mt-12 flex flex-col gap-8">
                 <h2 className="text-2xl md:text-3xl font-bold font-[YoungSerif] text-[#A72939]">Who Is DonQuip™?</h2>
@@ -217,7 +214,6 @@ const DonQuipDetails = () => {
                     </p>
                 </div>
             </div>
-
         </div>
     );
 };

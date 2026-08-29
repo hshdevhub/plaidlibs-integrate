@@ -104,11 +104,174 @@ export async function createStory(userId, gameId, payload) {
       smoothed_text: payload.smoothed_text ?? null,
       word_count: payload.word_count ?? null,
       saved: false,
+      // Stories are public by default; users can flip a specific one to private.
+      is_public: payload.is_public ?? true,
     })
     .select('id')
     .single();
   if (error) throw error;
   return data.id;
+}
+
+// ─── visibility (public / private) ───────────────────────────────────
+export async function setStoryVisibility(storyId, userId, isPublic) {
+  const { data, error } = await db()
+    .from('stories')
+    .update({
+      is_public: isPublic,
+      made_private_at: isPublic ? null : new Date().toISOString(),
+    })
+    .eq('id', storyId)
+    .eq('user_id', userId)
+    .select('id, is_public')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+// ─── likes ───────────────────────────────────────────────────────────
+// Returns { liked, like_count }. Idempotent. Triggers keep like_count in sync.
+export async function likeStory(storyId, userId) {
+  const sb = db();
+  const { error } = await sb
+    .from('story_likes')
+    .upsert({ story_id: storyId, user_id: userId }, { onConflict: 'story_id,user_id', ignoreDuplicates: true });
+  if (error) throw error;
+  return { liked: true, ...(await getStoryLikeMeta(sb, storyId, userId)) };
+}
+
+export async function unlikeStory(storyId, userId) {
+  const sb = db();
+  const { error } = await sb
+    .from('story_likes')
+    .delete()
+    .eq('story_id', storyId)
+    .eq('user_id', userId);
+  if (error) throw error;
+  return { liked: false, ...(await getStoryLikeMeta(sb, storyId, userId)) };
+}
+
+async function getStoryLikeMeta(sb, storyId) {
+  const { data } = await sb.from('stories').select('like_count').eq('id', storyId).single();
+  return { like_count: data?.like_count ?? 0 };
+}
+
+// Which of the given story IDs has this user liked? → Set of ids.
+export async function likedStoryIds(userId, storyIds) {
+  if (!userId || !storyIds?.length) return new Set();
+  const { data, error } = await db()
+    .from('story_likes')
+    .select('story_id')
+    .eq('user_id', userId)
+    .in('story_id', storyIds);
+  if (error) throw error;
+  return new Set((data || []).map((r) => r.story_id));
+}
+
+// ─── views ───────────────────────────────────────────────────────────
+// Counts a view at most once per (story, viewerKey) within windowHours, so
+// reloads / repeat visits from the same person don't inflate the count.
+// Public stories only. Fails soft if the story_views table isn't present yet.
+export async function incrementStoryView(storyId, viewerKey, windowHours = 2) {
+  const sb = db();
+  const { data, error } = await sb
+    .from('stories')
+    .select('view_count, is_public')
+    .eq('id', storyId)
+    .single();
+  if (error) throw error;
+  if (!data?.is_public) return { view_count: data?.view_count ?? 0, counted: false };
+
+  if (viewerKey) {
+    try {
+      const sinceIso = new Date(Date.now() - windowHours * 3600 * 1000).toISOString();
+      const { data: recent } = await sb
+        .from('story_views')
+        .select('id')
+        .eq('story_id', storyId)
+        .eq('viewer_key', viewerKey)
+        .gte('created_at', sinceIso)
+        .limit(1);
+      if (recent && recent.length) {
+        return { view_count: data.view_count ?? 0, counted: false }; // already counted recently
+      }
+      await sb.from('story_views').insert({ story_id: storyId, viewer_key: viewerKey });
+    } catch (err) {
+      // Table missing or transient error → fall through and count (no dedup).
+      console.warn('[views] dedup skipped:', err.message);
+    }
+  }
+
+  const next = (data.view_count ?? 0) + 1;
+  const { error: uErr } = await sb.from('stories').update({ view_count: next }).eq('id', storyId);
+  if (uErr) throw uErr;
+  return { view_count: next, counted: true };
+}
+
+// ─── public listings + contribution ──────────────────────────────────
+export async function listPublicStories({ sinceIso, limit = 200 } = {}) {
+  let q = db()
+    .from('stories')
+    .select(
+      'id, user_id, title, smoothed_text, assembled_html, word_count, like_count, view_count, created_at, ' +
+        'profiles:user_id(display_name, email), ' +
+        'plaidmaggen_images(b2_key, created_at)'
+    )
+    .eq('is_public', true)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (sinceIso) q = q.gte('created_at', sinceIso);
+  const { data, error } = await q;
+  if (error) throw error;
+  return data || [];
+}
+
+// Full public story for the marketing "Read More" view (public only).
+export async function getPublicStory(storyId) {
+  const { data, error } = await db()
+    .from('stories')
+    .select(
+      'id, title, smoothed_text, assembled_html, word_count, like_count, view_count, created_at, is_public, ' +
+        'profiles:user_id(display_name, email), ' +
+        'plaidmaggen_images(b2_key, created_at)'
+    )
+    .eq('id', storyId)
+    .eq('is_public', true)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+// Public images for the "Top-Rated Images Gallery" (best score, then recent).
+export async function listPublicImages({ limit = 12 } = {}) {
+  const { data, error } = await db()
+    .from('plaidmaggen_images')
+    .select('id, prompt, caption, size, b2_key, like_count, view_count, score, created_at')
+    .eq('is_public', true)
+    .order('score', { ascending: false, nullsFirst: false })
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+// Persist a computed score onto a story.
+export async function saveStoryScore(storyId, score, breakdown) {
+  const { error } = await db()
+    .from('stories')
+    .update({ score, score_breakdown: breakdown, scored_at: new Date().toISOString() })
+    .eq('id', storyId);
+  if (error) throw error;
+}
+
+export async function getContributionLeaderboard(limit = 20) {
+  const { data, error } = await db()
+    .from('contribution_scores')
+    .select('*')
+    .order('contribution_score', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
 }
 
 export async function markStorySaved(storyId, userId, saved) {
@@ -120,25 +283,40 @@ export async function markStorySaved(storyId, userId, saved) {
   if (error) throw error;
 }
 
+export async function markImageSaved(imageId, userId, saved) {
+  const { error } = await db()
+    .from('plaidmaggen_images')
+    .update({ saved, saved_at: saved ? new Date().toISOString() : null })
+    .eq('id', imageId)
+    .eq('user_id', userId);
+  if (error) throw error;
+}
+
 // ─── images ──────────────────────────────────────────────────────────
 export async function createImage(userId, payload) {
-  const { data, error } = await db()
-    .from('plaidmaggen_images')
-    .insert({
-      user_id: userId,
-      story_id: payload.story_id ?? null,
-      prompt: payload.prompt,
-      size: payload.size,
-      panels: payload.panels ?? 1,
-      quality: payload.quality ?? 'low',
-      b2_key: payload.b2_key,
-      caption: payload.caption ?? null,
-      width_px: payload.width_px ?? null,
-      height_px: payload.height_px ?? null,
-      bytes: payload.bytes ?? null,
-    })
-    .select('id')
-    .single();
+  const row = {
+    user_id: userId,
+    story_id: payload.story_id ?? null,
+    prompt: payload.prompt,
+    size: payload.size,
+    panels: payload.panels ?? 1,
+    quality: payload.quality ?? 'low',
+    b2_key: payload.b2_key,
+    thumb_b2_key: payload.thumb_b2_key ?? null,
+    caption: payload.caption ?? null,
+    width_px: payload.width_px ?? null,
+    height_px: payload.height_px ?? null,
+    bytes: payload.bytes ?? null,
+  };
+  let { data, error } = await db().from('plaidmaggen_images').insert(row).select('id').single();
+  // Resilience: if the thumbnail migration (0007) hasn't been applied yet, the
+  // thumb_b2_key column won't exist. Don't let an optional feature break image
+  // saving — drop the column and retry so the image still lands in the gallery.
+  if (error && /thumb_b2_key/.test(error.message || '')) {
+    console.warn('[createImage] thumb_b2_key column missing — saving without thumbnail. Apply migration 0007_image_thumbnails.sql.');
+    const { thumb_b2_key, ...rest } = row;
+    ({ data, error } = await db().from('plaidmaggen_images').insert(rest).select('id').single());
+  }
   if (error) throw error;
   return data.id;
 }
@@ -291,7 +469,7 @@ export async function listStories(userId, { saved_only = false, limit = 50, curs
   let q = sb
     .from('stories')
     .select(
-      'id, game_id, title, assembled_html, smoothed_text, word_count, saved, saved_at, parent_story_id, remix_type, created_at, games:game_id(quip_id, style, genre, absurdity, mode), plaidmaggen_images(id, prompt, caption, size, b2_key, created_at)'
+      'id, game_id, title, assembled_html, smoothed_text, word_count, saved, saved_at, is_public, like_count, view_count, score, parent_story_id, remix_type, created_at, games:game_id(quip_id, style, genre, absurdity, mode), plaidmaggen_images(id, prompt, caption, size, b2_key, created_at)'
     )
     .eq('user_id', userId)
     .order('created_at', { ascending: false })

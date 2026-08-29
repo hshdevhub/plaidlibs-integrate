@@ -300,12 +300,45 @@ router.post('/quip', optionalUser, async (req, res) => {
 });
 
 // ────────────────────────────────────────────────────────────────────
-// POST /api/ai/story  — base-model (gpt-4o-mini) full story for LibAte.
-//   Body: { game_id, style, genre, absurdity, story_size }
+// POST /api/ai/story  — base-model (gpt-4o-mini) full story for LibAte + Create.
+//   Body: { game_id, style, genre, absurdity, story_size, premise?, quip_id? }
+//   `premise` powers Create (Storyline): the user's own idea, adapted into the
+//   chosen style/genre/absurdity. `quip_id` tints the narration with that
+//   Quip's voice (Create Direct / Storyline are narrated in character).
 //   Returns: { story_title, story, story_id }
 // ────────────────────────────────────────────────────────────────────
+const SIZE_WORDS = { short: '150-300 words', medium: '400-700 words', long: '800-1200 words' };
+
+export function buildStoryPrompts({
+  style, genre, absurdity, story_size = 'medium',
+  format_instructions = '', premise = '', narrator = null,
+}) {
+  const sizeLabel = SIZE_WORDS[story_size] || SIZE_WORDS.medium;
+  const systemPrompt =
+    `You are a creative storytelling AI writing in the style of ${style} for the genre ${genre} at absurdity level ${absurdity}. ` +
+    (narrator ? `Narrate in the voice of ${narrator.name} — ${narrator.epithet}. ` : '') +
+    (premise
+      ? `The user supplied their own story idea. Build the story ON that idea — keep its characters, setting, and intent recognizable while reshaping it into the chosen style, genre, and absurdity. `
+      : '') +
+    `${format_instructions || ''} Write a COMPLETE piece with real characters, real dialogue, real settings, and a real plot. ` +
+    `IMPORTANT LENGTH REQUIREMENT: The story MUST be ${sizeLabel}. This is a hard requirement — do not write less. ` +
+    `Use specific, vivid, interesting nouns, adjectives, verbs, and character names throughout. ` +
+    `Do NOT use placeholders, templates, blank markers, underscores, or generic labels like "character_1" or "noun" — write actual words for everything. ` +
+    `Do NOT include structural markers like STRUCTURED STORY BEGIN, Character 1, Setting, etc. ` +
+    `Respond ONLY in valid JSON with fields: story_title, story, quip_intro.`;
+
+  const userPrompt = premise
+    ? `Write the story now, built on the user's idea.\nUser's idea: ${premise}\nStyle: ${style}, Genre: ${genre}, Absurdity: ${absurdity}`
+    : `Write the story now. Style: ${style}, Genre: ${genre}, Absurdity: ${absurdity}`;
+
+  return { systemPrompt, userPrompt };
+}
+
 router.post('/story', requireUser, async (req, res) => {
-  const { game_id, style, genre, absurdity, story_size = 'medium', format_instructions = '' } = req.body || {};
+  const {
+    game_id, style, genre, absurdity, story_size = 'medium',
+    format_instructions = '', premise = '', quip_id,
+  } = req.body || {};
   if (!style || !genre || !absurdity) {
     return res.status(400).json({ error: 'style + genre + absurdity required' });
   }
@@ -315,16 +348,28 @@ router.post('/story', requireUser, async (req, res) => {
     return res.status(429).json({ error: quota.reason, upgrade: quota.upgrade, quota });
   }
 
-  const sizeWords = { short: '150-300 words', medium: '400-700 words', long: '800-1200 words' };
-  const sizeLabel = sizeWords[story_size] || sizeWords.medium;
-  const systemPrompt =
-    `You are a creative storytelling AI writing in the style of ${style} for the genre ${genre} at absurdity level ${absurdity}. ` +
-    `${format_instructions || ''} Write a COMPLETE piece with real characters, real dialogue, real settings, and a real plot. ` +
-    `IMPORTANT LENGTH REQUIREMENT: The story MUST be ${sizeLabel}. This is a hard requirement — do not write less. ` +
-    `Use specific, vivid, interesting nouns, adjectives, verbs, and character names throughout. ` +
-    `Do NOT use placeholders, templates, blank markers, underscores, or generic labels like "character_1" or "noun" — write actual words for everything. ` +
-    `Do NOT include structural markers like STRUCTURED STORY BEGIN, Character 1, Setting, etc. ` +
-    `Respond ONLY in valid JSON with fields: story_title, story, quip_intro.`;
+  const narrator = quip_id ? getQuip(quip_id) : null;
+  const cleanPremise = String(premise || '').trim().slice(0, 1200);
+
+  if (cleanPremise) {
+    const mod = await moderate(cleanPremise);
+    if (mod.flagged) {
+      await recordModerationFlag({
+        userId: req.user.id,
+        gameId: game_id || null,
+        field: 'premise',
+        input_text: cleanPremise,
+        categories: mod.categories,
+        blocked: true,
+      }).catch(() => {});
+      return res.status(400).json({ error: 'That idea trips our content rules — try another angle.' });
+    }
+  }
+
+  const { systemPrompt, userPrompt } = buildStoryPrompts({
+    style, genre, absurdity, story_size, format_instructions,
+    premise: cleanPremise, narrator,
+  });
 
   const t0 = Date.now();
   try {
@@ -333,7 +378,7 @@ router.post('/story', requireUser, async (req, res) => {
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: `Write the story now. Style: ${style}, Genre: ${genre}, Absurdity: ${absurdity}` },
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: 4096,
     });
@@ -353,7 +398,11 @@ router.post('/story', requireUser, async (req, res) => {
           word_count: (storyText.match(/\S+/g) || []).length,
           remix_type: 'original',
         });
-        await updateGame(game_id, req.user.id, { story_size, current_phase: 'story_written' });
+        await updateGame(game_id, req.user.id, {
+          story_size,
+          current_phase: 'story_written',
+          ...(cleanPremise ? { premise: cleanPremise } : {}),
+        });
       } catch (err) {
         console.warn('[ai/story] createStory failed:', err.message);
       }
@@ -653,6 +702,178 @@ router.post('/chat', requireUser, async (req, res) => {
     return res.json({ data: completion.choices[0].message.content });
   } catch (err) {
     return res.status(500).json({ error: err.message });
+  }
+});
+
+// ────────────────────────────────────────────────────────────────────
+// POST /api/ai/plaidchat — PlaidChat™ concierge mode.
+//   Free-form conversation with a Quip who stays in character and steers the
+//   user toward a game mode. Costs nothing against the story/image quota —
+//   it's the front door, not the ride.
+//   Body: { quipId, game_id?, message, history?: [{role:'quip'|'user', text}] }
+//   Returns: { text, suggestions: [{ mode, label }] }
+// ────────────────────────────────────────────────────────────────────
+export const CHAT_MODES = {
+  libate: 'Lib-Ate™ — fill-in-the-blank Mad-Lib storytelling',
+  create: 'Create — a full story generated straight from their choices, or from their own idea',
+  plaidmagen: 'PlaidMaGen™ — generate a comic, portrait, card, or scene illustration',
+  plaidplay: 'PlaidPlay™ — the 4-8 player multiplayer story battle',
+  plaidpic: 'PlaidPic™ — upload an image and have it re-imagined as a story',
+};
+
+export function buildPlaidChatTask({ quip, message, history = [] }) {
+  const conversation = (Array.isArray(history) ? history : [])
+    .slice(-12)
+    .map((m) => ({
+      speaker: m.role === 'user' ? 'user' : 'you',
+      text: String(m.text || '').slice(0, 800),
+    }))
+    .filter((m) => m.text);
+
+  return {
+    task: 'plaidchat',
+    quip: quip.jsonName,
+    age_tier: 'teen',
+    conversation,
+    message: String(message || '').slice(0, 1500),
+    modes: CHAT_MODES,
+    instruction:
+      'You are hosting PlaidChat™ — the relaxed concierge mode. Chat freely and stay fully in character. ' +
+      'Keep the reply to 1-3 short paragraphs. Read what the user actually wants and nudge them toward ' +
+      'one of the listed PlaidLibs modes — never list all of them, never lecture, never ask permission. ' +
+      'IMPORTANT: whenever the user names or clearly implies something a mode does — wanting a story, wanting to fill in ' +
+      'blanks themselves, an image or comic, a game with friends, a picture to turn into a story — you MUST put that ' +
+      "mode's key in suggested_modes. Return an empty array ONLY for pure small talk with no creative intent. " +
+      'Respond ONLY with JSON in this exact shape: ' +
+      '{"reply":"<your in-character reply>","suggested_modes":["<mode key>"],"suggestion_label":"<short button text, or empty>"}. ' +
+      `Valid mode keys: ${Object.keys(CHAT_MODES).join(', ')}. Use at most 2, or an empty array.`,
+  };
+}
+
+// Some Quip fine-tunes steer beautifully in prose but never fill in
+// `suggested_modes` — they predate that key. The Protocol says a Quip can offer
+// a button at any time, so when the model gives us nothing we infer the mode
+// from what the user actually asked for.
+const MODE_HINTS = [
+  ['libate', /\b(blank|blanks|mad ?lib|lib-?ate|fill (it |them |in)|fill in)\b/i],
+  ['plaidmagen', /\b(image|picture|comic|draw|drawing|visual|portrait|illustrat|card|art)\b/i],
+  ['plaidpic', /\b(upload|my photo|this photo|my picture|from a photo)\b/i],
+  ['plaidplay', /\b(friend|friends|multiplayer|compete|competition|versus|party|players?)\b/i],
+  ['create', /\b(story|stories|tale|write|writing|idea|premise|plot|narrat)\b/i],
+];
+
+export function inferModes(text) {
+  const s = String(text || '');
+  return MODE_HINTS.filter(([, re]) => re.test(s)).map(([mode]) => mode).slice(0, 2);
+}
+
+// The fine-tuned Quips are loose about which key holds the reply, and about how
+// they spell a mode ("Lib-Ate™", "libate", "Mad Libs"). Normalize both.
+export function normalizePlaidChatReply(parsed = {}, { userMessage = '' } = {}) {
+  const text =
+    parsed.reply || parsed.text || parsed.response || parsed.message ||
+    parsed.answer || parsed.quip_outro || 'Mm. Say more.';
+
+  const rawModes = Array.isArray(parsed.suggested_modes)
+    ? parsed.suggested_modes
+    : parsed.suggested_mode
+      ? [parsed.suggested_mode]
+      : [];
+
+  const seen = new Set();
+  let modes = rawModes
+    .map((m) => String(m || '').toLowerCase().replace(/[^a-z]/g, ''))
+    .map((m) => (m === 'libate' || m === 'madlibs' ? 'libate' : m))
+    .filter((m) => CHAT_MODES[m] && !seen.has(m) && seen.add(m))
+    .slice(0, 2);
+
+  // Fall back to reading the user's intent, then the Quip's own prose.
+  if (!modes.length) modes = inferModes(userMessage);
+  if (!modes.length) modes = inferModes(text);
+
+  const suggestions = modes.map((mode, i) => ({
+    mode,
+    label: i === 0 && parsed.suggestion_label ? String(parsed.suggestion_label).slice(0, 60) : null,
+  }));
+
+  return { text, suggestions };
+}
+
+router.post('/plaidchat', requireUser, async (req, res) => {
+  const { quipId, game_id, message, history = [] } = req.body || {};
+  const quip = getQuip(quipId);
+  if (!quip) return res.status(400).json({ error: 'Unknown quipId' });
+  const text = String(message || '').trim();
+  if (!text) return res.status(400).json({ error: 'message required' });
+
+  const mod = await moderate(text);
+  if (mod.flagged) {
+    await recordModerationFlag({
+      userId: req.user.id,
+      gameId: game_id || null,
+      field: 'plaidchat',
+      input_text: text,
+      categories: mod.categories,
+      blocked: true,
+    }).catch(() => {});
+    return res.json({
+      data: {
+        text: "Let's steer away from that one — give me something plaid instead.",
+        suggestions: [],
+        safety_redirect: true,
+      },
+    });
+  }
+
+  const task = buildPlaidChatTask({ quip, message: text, history });
+
+  const t0 = Date.now();
+  try {
+    const completion = await openai().chat.completions.create({
+      model: quip.model,
+      response_format: { type: 'json_object' },
+      messages: [
+        {
+          role: 'system',
+          content:
+            `${quip.system} You are currently in PlaidChat™ concierge mode: a relaxed, open conversation where you ` +
+            `charm the user and gently steer them toward the right PlaidLibs™ mode.`,
+        },
+        { role: 'user', content: JSON.stringify(task) },
+      ],
+      max_tokens: 900,
+    });
+    const latency = Date.now() - t0;
+    let parsed = {};
+    try { parsed = JSON.parse(completion.choices[0].message.content); } catch { /* */ }
+
+    const { text: reply, suggestions } = normalizePlaidChatReply(parsed, { userMessage: text });
+
+    if (game_id) {
+      await recordUtterance({
+        userId: req.user.id,
+        gameId: game_id,
+        quipId,
+        utter_kind: 'plaidchat',
+        text: reply,
+        context: { suggested_modes: suggestions.map((s) => s.mode) },
+      }).catch(() => {});
+    }
+
+    await recordUsageAndCharge({
+      userId: req.user.id,
+      gameId: game_id || null,
+      kind: 'quip_chat',
+      model: quip.model,
+      tokens_in: estimateTokens(JSON.stringify(task)),
+      tokens_out: estimateTokens(reply),
+      latency_ms: latency,
+      charged_against: 'none',
+    }).catch(() => {});
+
+    return res.json({ data: { text: reply, suggestions } });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'PlaidChat failed' });
   }
 });
 

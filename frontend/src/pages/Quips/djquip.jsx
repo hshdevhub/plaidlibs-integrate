@@ -1,14 +1,13 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import djquipLogo from "../../../assets/djquip_logo.png";
-import djquipImage from "../../../assets/djquip_art1.png";
-import qwipSoundboardImg from "../../../assets/djquip_art2.png";
-import qwipRemixImg from "../../../assets/djquip_art3.png";
-import qwipHouseRulesImg from "../../../assets/djquip_art4.png";
+import djquipLogo from "../../assets/djquip_logo.png";
+import djquipImage from "../../assets/djquip_art1.png";
+import qwipSoundboardImg from "../../assets/djquip_art2.png";
+import qwipRemixImg from "../../assets/djquip_art3.png";
+import qwipHouseRulesImg from "../../assets/djquip_art4.png";
 import { FaMicrophone, FaStream, FaTimes, FaTools, FaVolumeUp } from "react-icons/fa";
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import { TbTargetArrow } from "react-icons/tb";
-import PlayCta from "../../../components/PlayCta";
 
 const DJQuipDetails = () => {
     const navigate = useNavigate();
@@ -36,8 +35,6 @@ const DJQuipDetails = () => {
                     </div>
                 </div>
             </div>
-
-            <PlayCta slug="djquip" name="DJ Q'Wip™" />
 
             <p className="mt-12 text-[#1f1f1f] dark:text-gray-300 text-sm sm:text-base md:text-lg">
                 Welcome to the high-octane world of DJ Q'Wip™—the rhythm-driven, story-spinnin', hype-machine platypus who's here to remix your reality. This dashboard gives you front-row access to his vibes, voice, rules, and tools. Let's get LOUD.

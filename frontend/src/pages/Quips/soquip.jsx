@@ -1,13 +1,12 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { FaCheckCircle, FaFingerprint, FaHandsHelping, FaImage, FaRegCommentDots, FaRegLaughBeam, FaRegSadTear, FaTimes, FaVolumeUp } from "react-icons/fa";
-import soquipLogo from "../../../assets/soquip_logo.jpg";
+import soquipLogo from "../../assets/soquip_logo.jpg";
 import { AiOutlineInfoCircle } from "react-icons/ai";
-import soquipImage from "../../../assets/soquip_art1.png";
-import soquipRulesImage from "../../../assets/soquip_art2.png";
-import interactionImage from "../../../assets/soquip_art3.png";
-import soquipSendoffImg from "../../../assets/soquip_art4.png";
-import PlayCta from "../../../components/PlayCta";
+import soquipImage from "../../assets/soquip_art1.png";
+import soquipRulesImage from "../../assets/soquip_art2.png";
+import interactionImage from "../../assets/soquip_art3.png";
+import soquipSendoffImg from "../../assets/soquip_art4.png";
 
 const SoQuipDetails = () => {
     const navigate = useNavigate();
@@ -35,8 +34,6 @@ const SoQuipDetails = () => {
                     </div>
                 </div>
             </div>
-
-            <PlayCta slug="soquip" name="SoQuip™" />
 
             <div className="mt-12 flex flex-col gap-8">
                 <h2 className="text-2xl md:text-3xl font-bold font-[YoungSerif] text-[#A72939]">Who Is SoQuip™?</h2>
@@ -296,7 +293,6 @@ const SoQuipDetails = () => {
                     />
                 </div>
             </div>
-
         </div>
     );
 };

@@ -1,12 +1,17 @@
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { env, hasB2 } from './env.js';
 
+// Backblaze's S3 endpoint must be an absolute URL; tolerate a value pasted
+// without the scheme (e.g. "s3.us-east-005.backblazeb2.com").
+const normalizedEndpoint = () =>
+  /^https?:\/\//.test(env.B2_ENDPOINT) ? env.B2_ENDPOINT : `https://${env.B2_ENDPOINT}`;
+
 let _client = null;
 export const b2 = () => {
   if (!hasB2()) return null;
   if (!_client) {
     _client = new S3Client({
-      endpoint: env.B2_ENDPOINT,
+      endpoint: normalizedEndpoint(),
       region: env.B2_REGION,
       credentials: {
         accessKeyId: env.B2_ACCESS_KEY_ID,

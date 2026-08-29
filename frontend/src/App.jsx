@@ -19,16 +19,19 @@ import MacQuip from "./pages/Macquip";
 import GrandPlaidestry from "./pages/GrandPlaidestry";
 import SeasonalEvents from "./pages/SeasonalEvents";
 import DashboardLayout from "./components/Layout/DashboardLayout";
-import Errquip from "./pages/Dashboard/Quips/errquip";
-import MacQuipDetails from "./pages/Dashboard/Quips/macquip";
-import McQuipDetails from "./pages/Dashboard/Quips/mcquip";
-import SoQuipDetails from "./pages/Dashboard/Quips/soquip";
-import DonQuipDetails from "./pages/Dashboard/Quips/donquip";
-import DJQuipDetails from "./pages/Dashboard/Quips/djquip";
+import DashboardHome from "./pages/Dashboard/Home";
+import LibAte from "./pages/Dashboard/LibAte";
+import MacQuipDetails from "./pages/Quips/macquip";
+import DonQuipDetails from "./pages/Quips/donquip";
+import DJQuipDetails from "./pages/Quips/djquip";
+import McQuipDetails from "./pages/Quips/mcquip";
+import ErrQuipDetails from "./pages/Quips/errquip";
+import SoQuipDetails from "./pages/Quips/soquip";
 import PlaidMaGen from "./pages/Dashboard/PlaidMaGen";
+import CreateMode from "./pages/Dashboard/CreateMode";
+import PlaidChat from "./pages/Dashboard/PlaidChat";
 import Subscription from "./pages/Subscription";
 import Library from "./pages/Library";
-import Play from "./pages/Play";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import PublicOnlyRoute from "./components/Auth/PublicOnlyRoute";
 
@@ -53,6 +56,13 @@ const App = () => {
         <Route path="/community-guidelines" element={<CommunityGuidelines />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-of-service" element={<TermsOfService />} />
+        <Route path="/quip/macquip" element={<MacQuipDetails />} />
+        <Route path="/quip/donquip" element={<DonQuipDetails />} />
+        <Route path="/quip/djquip" element={<DJQuipDetails />} />
+        <Route path="/quip/djqwip" element={<DJQuipDetails />} />
+        <Route path="/quip/mcquip" element={<McQuipDetails />} />
+        <Route path="/quip/errquip" element={<ErrQuipDetails />} />
+        <Route path="/quip/soquip" element={<SoQuipDetails />} />
         <Route
           path="/login"
           element={
@@ -79,16 +89,15 @@ const App = () => {
             </ProtectedRoute>
           }
         >
-          <Route path="quip/errquip" element={<Errquip />} />
-          <Route path="quip/macquip" element={<MacQuipDetails />} />
-          <Route path="quip/mcquip" element={<McQuipDetails />} />
-          <Route path="quip/soquip" element={<SoQuipDetails />} />
-          <Route path="quip/donquip" element={<DonQuipDetails />} />
-          <Route path="quip/djquip" element={<DJQuipDetails />} />
+          <Route index element={<DashboardHome />} />
+          <Route path="lib-ate" element={<LibAte />} />
           <Route path="plaidmagen" element={<PlaidMaGen />} />
+          <Route path="create" element={<CreateMode />} />
+          <Route path="chat" element={<PlaidChat />} />
           <Route path="subscription" element={<Subscription />} />
           <Route path="library" element={<Library />} />
-          <Route path="play/:quipId" element={<Play />} />
+          <Route path="contribute" element={<Contribute bare />} />
+          <Route path="discover" element={<Discover bare />} />
         </Route>
 
 

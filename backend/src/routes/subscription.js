@@ -148,18 +148,41 @@ export const webhookHandler = async (req, res) => {
     await db.from('stripe_events').insert({ id: event.id, type: event.type, payload: event });
   }
 
-  const applyPlan = async (planSlug, userId, stripeSubId, customerId, periodEnd) => {
+  // Stripe moved `current_period_end` off the Subscription object (API 2025-03-31+); it now
+  // lives on each subscription item. Read the item first, fall back for older event versions.
+  const periodEndOf = (sub) =>
+    sub?.items?.data?.[0]?.current_period_end ?? sub?.current_period_end ?? null;
+
+  const applyPlan = async (planSlug, userId, stripeSubId, customerId, periodEnd, opts = {}) => {
+    const { cancelAtPeriodEnd = false } = opts;
+    const periodEndIso = periodEnd ? new Date(periodEnd * 1000).toISOString() : null;
+
+    // Only zero the usage counters when the billing period actually rolls over — otherwise any
+    // subscription.updated (e.g. toggling cancel in the portal) would hand out a fresh quota.
+    const { data: prev } = await db
+      .from('profiles')
+      .select('period_end')
+      .eq('id', userId)
+      .maybeSingle();
+    // Compare as epoch ms — Postgres returns "+00:00" where toISOString() gives ".000Z".
+    const newPeriod =
+      !prev?.period_end ||
+      !periodEndIso ||
+      new Date(prev.period_end).getTime() !== new Date(periodEndIso).getTime();
+
     await db
       .from('profiles')
       .update({
         plan: planSlug,
         stripe_customer_id: customerId,
         stripe_subscription_id: stripeSubId || null,
-        period_start: new Date().toISOString(),
-        period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-        cancel_at_period_end: false,
-        stories_used_period: 0,
-        images_used_period: 0,
+        ...(newPeriod && {
+          period_start: new Date().toISOString(),
+          stories_used_period: 0,
+          images_used_period: 0,
+        }),
+        ...(periodEndIso && { period_end: periodEndIso }),
+        cancel_at_period_end: cancelAtPeriodEnd,
       })
       .eq('id', userId);
   };
@@ -191,7 +214,9 @@ export const webhookHandler = async (req, res) => {
         const sub = event.data.object;
         const meta = sub.metadata || {};
         if (meta.plan_slug && meta.user_id) {
-          await applyPlan(meta.plan_slug, meta.user_id, sub.id, sub.customer, sub.current_period_end);
+          await applyPlan(meta.plan_slug, meta.user_id, sub.id, sub.customer, periodEndOf(sub), {
+            cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+          });
         }
         break;
       }

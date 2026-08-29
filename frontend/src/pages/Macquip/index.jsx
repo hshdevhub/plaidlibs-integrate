@@ -120,7 +120,7 @@ const MacQuip = () => {
                                     <p>
                                         An adventurous tale where a magical scarf leads its owner to a hidden world.
                                         MacQuip calls it "the most thrilling read of the season!"
-                                        <Link to="/app-discover" className="text-[#A72939] underline ml-1">
+                                        <Link to="/discover" className="text-[#A72939] underline ml-1">
                                             Read More
                                         </Link>
                                     </p>

@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import { api } from "../../lib/api";
 import heroImg from "@/assets/static/contribute_hero.png";
 import heroMask from "@/assets/static/contribute_hero_mask.png";
 import teamImg from "@/assets/static/contribute_team.png";
@@ -46,9 +47,40 @@ const contributors = [
 ];
 
 
-const Contribute = () => {
+const levelFor = (score) =>
+    score >= 300 ? "Master" : score >= 150 ? "Expert" : score >= 50 ? "Pro" : "Rising";
+
+// `bare` renders the page content without the public LandingLayout chrome, so the
+// dashboard can host it inside its own shell.
+const Contribute = ({ bare = false }) => {
+    const Shell = bare ? React.Fragment : Layout;
+    // Live contribution leaderboard (top 3 here); fall back to static placeholders.
+    const [rows, setRows] = useState(contributors);
+    useEffect(() => {
+        let active = true;
+        api.leaderboard(3)
+            .then((list) => {
+                if (!active || !list?.length) return;
+                const imgs = [rank1, rank2, rank3];
+                const avatars = [user1, user2, user3];
+                setRows(
+                    list.map((u, i) => ({
+                        rankImg: imgs[i] || rank3,
+                        avatar: avatars[i % 3],
+                        name: u.display_name || "Anonymous",
+                        handle: "@" + String(u.display_name || "anon").toLowerCase().replace(/\s+/g, ""),
+                        badges: u.public_stories ?? 0,
+                        contributions: u.contribution_score ?? 0,
+                        level: levelFor(u.contribution_score ?? 0),
+                    }))
+                );
+            })
+            .catch(() => {});
+        return () => { active = false; };
+    }, []);
+
     return (
-        <Layout>
+        <Shell>
             <PageBanner>
                 <div className="text-center max-w-5xl mx-auto py-12 pb-24">
                     <h1 className="text-3xl md:text-5xl font-bold text-[#1f1f1f] dark:text-white font-[YoungSerif]">
@@ -153,7 +185,7 @@ const Contribute = () => {
                                 </tr>
                             </thead>
                             <tbody className="bg-white dark:bg-[#121212]">
-                                {contributors.map((user, index) => (
+                                {rows.map((user, index) => (
                                     <tr
                                         key={index}
                                         className="border-t border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#2a2a2a] transition"
@@ -235,7 +267,7 @@ const Contribute = () => {
                 </div>
             </section>
 
-        </Layout>
+        </Shell>
     );
 };
 

@@ -48,6 +48,9 @@ export const api = {
   health: () => request('/health', { auth: false }),
   me: () => request('/api/me'),
 
+  // Quip catalogue — which Quips exist and which are free-tier (no auth).
+  quips: () => request('/api/quips', { auth: false }),
+
   // Games
   createGame: (body) => request('/api/games', { method: 'POST', body }),
   getGame: (id) => request(`/api/games/${id}`),
@@ -64,6 +67,7 @@ export const api = {
   continueStory: (payload) => request('/api/ai/continue', { method: 'POST', body: payload }),
   scoreInputs: (payload) => request('/api/ai/score', { method: 'POST', body: payload }),
   chat: (payload) => request('/api/ai/chat', { method: 'POST', body: payload }),
+  plaidChat: (payload) => request('/api/ai/plaidchat', { method: 'POST', body: payload }),
   vision: (image_b64, prompt) =>
     request('/api/ai/vision', { method: 'POST', body: { image_b64, prompt } }),
   image: (payload) => request('/api/ai/image', { method: 'POST', body: payload }),
@@ -75,9 +79,26 @@ export const api = {
   unsaveStory: (id) => request(`/api/library/stories/${id}/unsave`, { method: 'POST' }),
   deleteStory: (id) => request(`/api/stories/${id}`, { method: 'DELETE' }),
 
+  // Story visibility (public / private) + likes (auth)
+  makeStoryPublic: (id) => request(`/api/library/stories/${id}/public`, { method: 'POST' }),
+  makeStoryPrivate: (id) => request(`/api/library/stories/${id}/private`, { method: 'POST' }),
+  likeStory: (id) => request(`/api/library/stories/${id}/like`, { method: 'POST' }),
+  unlikeStory: (id) => request(`/api/library/stories/${id}/unlike`, { method: 'POST' }),
+
+  // Public / marketing (no auth)
+  topPicks: () => request('/api/public/top-picks', { auth: false }),
+  topImages: (limit = 12) => request(`/api/public/top-images?limit=${limit}`, { auth: false }),
+  // auth is opportunistic: sends the token if logged in (for liked_by_me / view
+  // dedupe by user), works fine for anonymous visitors too.
+  publicStory: (id) => request(`/api/public/stories/${id}`),
+  leaderboard: (limit = 20) => request(`/api/public/leaderboard?limit=${limit}`, { auth: false }),
+  trackStoryView: (id) => request(`/api/public/stories/${id}/view`, { method: 'POST' }),
+
   // Images
   listImages: () => request('/api/images'),
   saveImage: (payload) => request('/api/images/save', { method: 'POST', body: payload }),
+  favoriteImage: (id) => request(`/api/images/${id}/save`, { method: 'POST' }),
+  unfavoriteImage: (id) => request(`/api/images/${id}/unsave`, { method: 'POST' }),
 
   // Subscription
   mySubscription: () => request('/api/subscription/me'),

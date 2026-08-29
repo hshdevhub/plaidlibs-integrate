@@ -131,13 +131,17 @@ create table if not exists public.plaidmaggen_images (
   panels       integer not null default 1,
   quality      text not null default 'low',
   b2_key       text not null,
+  thumb_b2_key text,
   caption      text,
   width_px     integer,
   height_px    integer,
   bytes        integer,
+  saved        boolean not null default false,
+  saved_at     timestamptz,
   created_at   timestamptz not null default now()
 );
 create index if not exists plaidmaggen_user_idx on public.plaidmaggen_images(user_id, created_at desc);
+create index if not exists plaidmaggen_saved_idx on public.plaidmaggen_images(user_id, saved_at desc) where saved = true;
 
 -- ───────────────────────────────────────────────────────────────
 -- 7. USAGE_EVENTS  (drives caps, COGS, failed-call audit)

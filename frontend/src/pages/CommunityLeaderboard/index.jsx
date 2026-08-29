@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
 import { Link } from "react-router-dom";
+import { api } from "../../lib/api";
 import heroMask from "@/assets/static/cl_hero_mask.png";
 import clRankMask from "@/assets/static/cl_rank_mask.png";
 import clRankMask2 from "@/assets/static/cl_rank_mask2.png";
@@ -101,7 +102,35 @@ const leaderboardRanking = [
     },
 ]
 
+const levelFor = (score) =>
+    score >= 300 ? "Master" : score >= 150 ? "Expert" : score >= 50 ? "Pro" : "Rising";
+
 const CommunityLeaderboard = () => {
+    // Live contribution leaderboard; fall back to static placeholders.
+    const [topRows, setTopRows] = useState(contributors);
+    const [rankRows, setRankRows] = useState(leaderboardRanking);
+    useEffect(() => {
+        let active = true;
+        api.leaderboard(20)
+            .then((list) => {
+                if (!active || !list?.length) return;
+                const imgs = [rank1, rank2, rank3];
+                const avatars = [user1, user2, user3];
+                const base = list.map((u, i) => ({
+                    name: u.display_name || "Anonymous",
+                    handle: "@" + String(u.display_name || "anon").toLowerCase().replace(/\s+/g, ""),
+                    avatar: avatars[i % 3],
+                    badges: u.public_stories ?? 0,
+                    contributions: u.contribution_score ?? 0,
+                    level: levelFor(u.contribution_score ?? 0),
+                }));
+                setTopRows(base.slice(0, 3).map((r, i) => ({ ...r, rankImg: imgs[i] || rank3 })));
+                setRankRows(base.map((r, i) => ({ ...r, rank: i + 1 })));
+            })
+            .catch(() => {});
+        return () => { active = false; };
+    }, []);
+
     return (
         <Layout>
             <PageBanner>
@@ -148,7 +177,7 @@ const CommunityLeaderboard = () => {
                                 </tr>
                             </thead>
                             <tbody className="bg-white dark:bg-[#121212]">
-                                {contributors.map((user, index) => (
+                                {topRows.map((user, index) => (
                                     <tr
                                         key={index}
                                         className="border-t border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#2a2a2a] transition"
@@ -221,7 +250,7 @@ const CommunityLeaderboard = () => {
                                 </tr>
                             </thead>
                             <tbody className="bg-white dark:bg-[#121212] text-[#1f1f1f] dark:text-white text-sm">
-                                {leaderboardRanking.map((user, index) => (
+                                {rankRows.map((user, index) => (
                                     <tr
                                         key={index}
                                         className="border-t border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#2a2a2a] transition"

@@ -1,14 +1,13 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import errquipLogo from "../../../assets/errquip_logo.png";
-import quipArt from "../../../assets/errquip_art.png";
-import quipPoem from "../../../assets/errquip_art2.png";
-import quipSpeech from "../../../assets/errquip_art3.png";
-import quipNarrativeAnarchy from "../../../assets/errquip_art4.png";
-import quipBallad from "../../../assets/errquip_art5.png";
+import errquipLogo from "../../assets/errquip_logo.png";
+import quipArt from "../../assets/errquip_art.png";
+import quipPoem from "../../assets/errquip_art2.png";
+import quipSpeech from "../../assets/errquip_art3.png";
+import quipNarrativeAnarchy from "../../assets/errquip_art4.png";
+import quipBallad from "../../assets/errquip_art5.png";
 import { AiOutlineCodeSandbox } from "react-icons/ai";
 import { FaTimes, FaPenNib, FaMicrophone, FaFireAlt, FaPaintBrush, FaSmileBeam, FaStickyNote } from "react-icons/fa";
-import PlayCta from "../../../components/PlayCta";
 
 const Errquip = () => {
     const navigate = useNavigate();
@@ -42,8 +41,6 @@ const Errquip = () => {
                     </div>
                 </div>
             </div>
-
-            <PlayCta slug="errquip" name="ErrQuip™" />
 
             <div className="w-full max-w-7xl bg-white dark:bg-[#2a2a2a] rounded-lg shadow-md p-4 sm:p-6 md:p-8 border-l-4 border-[#A72939] mb-6">
                 <p className="text-base text-sm md:text-lg text-[#1f1f1f] dark:text-gray-200">
@@ -318,7 +315,6 @@ const Errquip = () => {
                     />
                 </div>
             </div>
-
         </div>
     );
 };

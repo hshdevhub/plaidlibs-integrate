@@ -1,6 +1,10 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import PageBanner from "../../components/common/PageBanner";
+import { api } from "../../lib/api";
+import { shuffle } from "../../lib/shuffle";
+import PublicStoryModal from "../../components/PublicStoryModal";
+import { PicksSkeleton } from "../../components/Skeleton";
 import { FaStar, FaHeart, FaComment } from "react-icons/fa";
 import heroImg from "@/assets/static/discover_hero.png";
 import featured1 from "@/assets/static/discover_featured1.png";
@@ -129,9 +133,40 @@ const posts = [
     },
 ];
 
-const Discover = () => {
+// `bare` renders the page content without the public LandingLayout chrome, so the
+// dashboard can host it inside its own shell.
+const Discover = ({ bare = false }) => {
+    const Shell = bare ? React.Fragment : Layout;
+    // Live top picks (stored 15), freshly shuffled each load; static fallback.
+    const [livePicks, setLivePicks] = useState([]);
+    const [picksLoading, setPicksLoading] = useState(true);
+    const [openPick, setOpenPick] = useState(null);
+    useEffect(() => {
+        let active = true;
+        api.topPicks()
+            .then((res) => { if (active) setLivePicks(shuffle(res?.picks || [])); })
+            .catch(() => {})
+            .finally(() => { if (active) setPicksLoading(false); });
+        return () => { active = false; };
+    }, []);
+
+    const featuredPicks = livePicks.length
+        ? livePicks.slice(0, 4).map((p, i) => ({
+            story_id: p.story_id,
+            image: p.cover_url || [featured1, featured2, featured3, featured4][i % 4],
+            badge: favBadge,
+            title: p.title,
+            description: p.excerpt,
+            author: p.author_name,
+            date: `♥ ${p.like_count ?? 0} · 👁 ${p.view_count ?? 0}`,
+            avatar: i % 2 ? topRatedDaniel : topRatedEvelyn,
+        }))
+        : staffPicks;
+
+    const onReadPick = (pick) => setOpenPick(pick);
+
     return (
-        <Layout>
+        <Shell>
             <PageBanner>
                 <div className="relative z-10 max-w-8xl mx-auto flex flex-col md:flex-row items-center justify-between h-full w-full pb-12 md:pb-28 pt-4 md:pt-0 px-6 md:px-16 gap-8">
                     <div className="text-[#000000] dark:text-white max-w-4xl bg-transparent p-6 md:p-0">
@@ -166,8 +201,9 @@ const Discover = () => {
                     </p>
 
                     <div className="px-1 md:px-0">
+                        {picksLoading ? <PicksSkeleton items={4} /> : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {staffPicks.map((pick, i) => (
+                            {featuredPicks.map((pick, i) => (
                                 <div
                                     key={i}
                                     className="bg-white dark:bg-[#1f1f1f] rounded-xl shadow-md overflow-hidden relative flex h-64"
@@ -192,9 +228,13 @@ const Discover = () => {
                                             <p className="text-xs text-gray-700 dark:text-gray-300 mb-3 line-clamp-3">
                                                 {pick.description}
                                             </p>
-                                            <a href="#" className="text-sm font-semibold text-[#A72939] hover:underline">
+                                            <button
+                                                type="button"
+                                                onClick={() => onReadPick(pick)}
+                                                className="text-sm font-semibold text-[#A72939] hover:underline"
+                                            >
                                                 Read More
-                                            </a>
+                                            </button>
                                         </div>
                                         <div className="flex items-center mt-2">
                                             <img
@@ -211,6 +251,7 @@ const Discover = () => {
                                 </div>
                             ))}
                         </div>
+                        )}
                     </div>
                 </div>
                 <div className="absolute bottom-0 right-0 z-0">
@@ -380,7 +421,8 @@ const Discover = () => {
                 </div>
             </section>
 
-        </Layout>
+            {openPick && <PublicStoryModal pick={openPick} onClose={() => setOpenPick(null)} />}
+        </Shell>
     );
 };
 

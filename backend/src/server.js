@@ -10,7 +10,10 @@ import authRoutes from './routes/auth.js';
 import meRoutes from './routes/me.js';
 import libraryRoutes from './routes/library.js';
 import gameRoutes from './routes/games.js';
+import quipRoutes from './routes/quips.js';
+import publicRoutes from './routes/public.js';
 import { checkSchema, getSchemaState, logSchemaState } from './lib/schemaCheck.js';
+import { hasRedis } from './env.js';
 
 const app = express();
 
@@ -47,11 +50,13 @@ app.get('/health', async (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/games', gameRoutes);
+app.use('/api/quips', quipRoutes);
 app.use('/api/library', libraryRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/images', imageRoutes);
 app.use('/api/subscription', subscriptionRoutes);
+app.use('/api/public', publicRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error('[error]', err);
@@ -64,6 +69,7 @@ app.listen(env.PORT, async () => {
   console.log(`  supabase: ${hasSupabase() ? 'OK' : 'NOT CONFIGURED'}`);
   console.log(`  b2:       ${hasB2() ? 'OK' : 'NOT CONFIGURED'}`);
   console.log(`  stripe:   ${hasStripe() ? 'OK' : 'NOT CONFIGURED'}`);
+  console.log(`  redis:    ${hasRedis() ? 'OK' : 'NOT CONFIGURED'}`);
   if (hasSupabase()) {
     const state = await checkSchema();
     logSchemaState(state);

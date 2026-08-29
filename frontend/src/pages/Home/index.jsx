@@ -1,4 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { api } from "../../lib/api";
+import { shuffle } from "../../lib/shuffle";
+import PublicStoryModal from "../../components/PublicStoryModal";
+import { PicksSkeleton, TopRatedSkeleton, GallerySkeleton } from "../../components/Skeleton";
 import Layout from "../../components/Layout/LandingLayout";
 import { useTheme } from "../../hooks/ThemeContext";
 import useEmblaCarousel from "embla-carousel-react";
@@ -149,6 +153,61 @@ const Home = () => {
   const { theme } = useTheme();
   const navigate = useNavigate();
 
+  // Live data from the weekly scoring job; a fresh shuffle of the stored 15 is
+  // taken on every page load so the marketing surfaces stay lively.
+  const [shuffledPicks, setShuffledPicks] = useState([]);
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [picksLoading, setPicksLoading] = useState(true);
+  const [imagesLoading, setImagesLoading] = useState(true);
+  const [openPick, setOpenPick] = useState(null); // "Read More" modal
+  useEffect(() => {
+    let active = true;
+    api.topPicks()
+      .then((res) => { if (active) setShuffledPicks(shuffle(res?.picks || [])); })
+      .catch(() => {})
+      .finally(() => { if (active) setPicksLoading(false); });
+    api.topImages(15)
+      .then((imgs) => { if (active) setGalleryImages(shuffle((imgs || []).filter((x) => x.public_url))); })
+      .catch(() => {})
+      .finally(() => { if (active) setImagesLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const hasPicks = shuffledPicks.length > 0;
+  // Distinct slices so a story doesn't appear in both sections.
+  const smartPicks = hasPicks
+    ? shuffledPicks.slice(0, 4).map((p, i) => ({
+        story_id: p.story_id,
+        image: p.cover_url || [staffPicksImg1, staffPicksImg2][i % 2],
+        badge: staffPicksFavBadge,
+        title: p.title,
+        description: p.excerpt,
+        author: p.author_name,
+        date: `♥ ${p.like_count ?? 0} · 👁 ${p.view_count ?? 0}`,
+        avatar: i % 2 ? topRatedDaniel : topRatedEvelyn,
+      }))
+    : staffPicks;
+
+  // "Our Top-Rated Stories" — a different 3 from the shuffled set.
+  const topRated = hasPicks
+    ? shuffledPicks.slice(4, 7).map((p, i) => ({
+        story_id: p.story_id,
+        name: p.author_name,
+        title: p.title,
+        date: `♥ ${p.like_count ?? 0} · 👁 ${p.view_count ?? 0}`,
+        avatar: [topRatedEvelyn, topRatedDaniel, topRatedEvelyn2][i % 3],
+        summary: p.excerpt,
+      }))
+    : topRatedStories;
+
+  // Gallery: 1 portrait + 2 landscape + 2 landscape (5 slots). Live public
+  // images (shuffled) padded with static art so the layout always fills.
+  const staticGallery = [gallery1, gallery2, gallery3, gallery5, gallery6];
+  const gallerySlots = Array.from({ length: 5 }, (_, i) =>
+    galleryImages[i] ? { src: galleryImages[i].public_url, alt: galleryImages[i].prompt || 'Gallery' }
+                     : { src: staticGallery[i], alt: 'Gallery' }
+  );
+
   const [emblaRef, emblaApi] = useEmblaCarousel(
     {
       loop: true,
@@ -285,8 +344,9 @@ const Home = () => {
           <p className="mb-12 text-base md:text-lg text-gray-700 dark:text-gray-300">
             Explore the most captivating stories on our community. Whether you love thrillers, heartfelt romances or out-of-the-box indie adventures, there's more!
           </p>
+          {picksLoading ? <TopRatedSkeleton /> : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {topRatedStories.map((story, i) => (
+            {topRated.map((story, i) => (
               <div
                 key={i}
                 className="bg-white dark:bg-[#1f1f1f] rounded-xl shadow-md p-6 flex flex-col h-full text-left"
@@ -303,18 +363,20 @@ const Home = () => {
                 </div>
                 <h4 className="text-lg font-bold mb-2 text-[#A72939]">{story.title}</h4>
                 <p className="text-sm text-gray-700 dark:text-gray-300 mb-4">{story.summary}</p>
-                <a
-                  href="/app-home"
-                  className="text-sm font-semibold text-[#A72939] hover:underline"
+                <button
+                  type="button"
+                  onClick={() => setOpenPick(story)}
+                  className="text-sm font-semibold text-[#A72939] hover:underline text-left"
                 >
                   Read More
-                </a>
+                </button>
                 <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
                   <span className="text-sm font-semibold text-black dark:text-white">⭐ 4.9/5.0</span>
                 </div>
               </div>
             ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -333,9 +395,10 @@ const Home = () => {
             Handpicked stories by our team! These top selections offer unique storytelling and creative depth.
           </p>
 
+          {picksLoading ? <PicksSkeleton items={2} /> : (
           <div className="overflow-hidden px-1 md:px-0" ref={emblaRef}>
             <div className="flex">
-              {staffPicks.map((pick, i) => (
+              {smartPicks.map((pick, i) => (
                 <div
                   key={i}
                   className="mr-6 embla__slide min-w-[90%] sm:min-w-[45%] md:min-w-[45%] bg-white dark:bg-[#1f1f1f] rounded-xl shadow-md overflow-hidden relative flex"
@@ -358,9 +421,13 @@ const Home = () => {
                       <p className="text-xs md:text-sm text-gray-700 dark:text-gray-300 mb-4">
                         {pick.description}
                       </p>
-                      <a href="#" className="text-sm font-semibold text-[#A72939] hover:underline">
+                      <button
+                        type="button"
+                        onClick={() => setOpenPick(pick)}
+                        className="text-sm font-semibold text-[#A72939] hover:underline text-left"
+                      >
                         Read More
-                      </a>
+                      </button>
                     </div>
                     <div className="flex items-center mt-4">
                       <img
@@ -378,6 +445,7 @@ const Home = () => {
               ))}
             </div>
           </div>
+          )}
 
           {/* Carousel Dots */}
           <div className="flex justify-center gap-2 mt-6">
@@ -405,26 +473,20 @@ const Home = () => {
           <p className="mb-12 text-base md:text-lg text-gray-700 dark:text-gray-300">
             Discover the most popular character images from our creative community.
           </p>
-          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 auto-rows-fr">
-            <div className="row-span-2">
-              <img src={gallery1} alt="Gallery 2" className="w-full h-full object-cover rounded-xl" />
-            </div>
-            <div>
-              <img src={gallery2} alt="Gallery 1" className="w-full h-full object-cover rounded-xl" />
-            </div>
-            <div>
-              <img src={gallery3} alt="Gallery 3" className="w-full h-full object-cover rounded-xl" />
-            </div>
-            <div>
-              <img src={gallery5} alt="Gallery 4" className="w-full h-full object-cover rounded-xl" />
-            </div>
-            <div>
-              <img src={gallery6} alt="Gallery 5" className="w-full h-full object-cover rounded-xl" />
-            </div>
-            {/* <div className="row-span-2">
-              <img src={gallery4} alt="Gallery 6" className="w-full h-full object-cover rounded-xl" />
-            </div> */}
+          {imagesLoading ? <GallerySkeleton /> : (
+          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 md:grid-rows-2 auto-rows-fr">
+            {gallerySlots.map((g, i) => (
+              // Slot 0 = portrait (spans both rows); slots 1–4 = landscape.
+              <div key={i} className={i === 0 ? 'md:row-span-2 md:h-full' : ''}>
+                <img
+                  src={g.src}
+                  alt={g.alt}
+                  className={`w-full object-cover rounded-xl ${i === 0 ? 'h-72 md:h-full aspect-[3/4] md:aspect-auto' : 'h-44 md:h-full aspect-[16/9] md:aspect-auto'}`}
+                />
+              </div>
+            ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -462,7 +524,7 @@ const Home = () => {
                     {member.quote}
                   </p>
                   <a
-                    href="/app-discover"
+                    href="/discover"
                     className="inline-block px-4 py-2 border border-gray-400 text-sm rounded-full text-[#A72939] hover:bg-[#f4f4f4] dark:hover:bg-[#2d2d2d]"
                   >
                     Read Their Stories
@@ -473,6 +535,8 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {openPick && <PublicStoryModal pick={openPick} onClose={() => setOpenPick(null)} />}
     </Layout>
   );
 };
