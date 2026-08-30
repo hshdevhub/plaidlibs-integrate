@@ -145,3 +145,4 @@ dist
 worker-configuration.d.ts
 .wrangler/
 .dev.vars
+.cf-secrets.json
