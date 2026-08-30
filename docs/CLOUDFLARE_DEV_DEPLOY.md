@@ -82,6 +82,31 @@ workerd. Thumbnails go through the **Images binding** instead
 (`backend/src/lib/thumbnail.js`); if the binding is unavailable the code falls
 back to no thumbnail, and the gallery uses the full-size image.
 
+## Performance notes
+
+Measured on the live deploy: ~2 ms CPU against ~475 ms wall time, i.e. almost
+every request is spent waiting on Supabase rather than computing. Two things
+follow from that:
+
+- **`frontend/public/_headers`** sets `immutable, max-age=31536000` on
+  `/assets/*`. Cloudflare's default for static assets is
+  `max-age=0, must-revalidate` — for *all* assets, fingerprinted or not — so
+  without this every repeat visit revalidates ~136 files. Vite content-hashes
+  those filenames, so permanent caching is safe. `index.html` deliberately keeps
+  the revalidating default; it is what points at the current bundle hash.
+- **Smart Placement** (`placement.mode: "smart"`) moves the Worker near
+  Supabase instead of near the visitor. Assets are unaffected — `run_worker_first`
+  keeps them out of the Worker, so they stay edge-local. Cloudflare needs
+  sustained traffic from multiple locations before it acts on this; until then it
+  reports `INSUFFICIENT_INVOCATIONS`, which is expected rather than an error.
+
+Still open, in impact order: `frontend/dist` is **58 MB**, with single PNGs at
+4.1 MB and 3.5 MB — converting those to WebP/AVIF is the largest user-facing win
+available. Upstash Redis is unconfigured, so the cache path in `lib/redis.js` is
+dead code and `/api/public/top-picks` hits Supabase every call. The JS bundle is
+a single 1.08 MB chunk (321 KB gzipped) and would benefit from route-level
+splitting.
+
 ## Deploying
 
 ```bash

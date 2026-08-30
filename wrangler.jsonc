@@ -43,6 +43,15 @@
     "iconv-lite": "./backend/src/lib/iconv-lite-workers.js"
   },
 
+  // Nearly all request time is waiting on Supabase, not computing (measured:
+  // ~2ms CPU against ~475ms wall). Smart Placement moves the Worker close to
+  // those backends instead of the visitor. Static assets are unaffected — they
+  // stay edge-local because run_worker_first keeps them out of the Worker.
+  // Needs sustained traffic before Cloudflare acts on it.
+  "placement": {
+    "mode": "smart"
+  },
+
   "observability": {
     "enabled": true
   },
