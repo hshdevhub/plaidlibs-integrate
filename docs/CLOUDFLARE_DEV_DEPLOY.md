@@ -20,6 +20,21 @@ in `wrangler.jsonc` drop `workers_dev`, restore the commented `routes` block, an
 point the three `vars` and `frontend/.env.production`'s `VITE_API_URL` back at
 the real hostname. Nothing else changes.
 
+## Branch layout
+
+- **`dev`** — application code only. No wrangler, no Worker entry, nothing
+  Cloudflare-specific. Feature work lands here.
+- **`cloudflare-dev-deploy`** — `dev` plus the deploy layer: `wrangler.jsonc`,
+  `worker/index.js`, `scripts/cf-secrets.mjs`, the workerd compatibility fixes
+  listed below, and this document. **Deploys are cut from this branch.**
+
+To ship new app work to the dev Worker, merge `dev` into
+`cloudflare-dev-deploy`, then `npm run deploy:dev`.
+
+(`feat/public-stories-scoring-top-picks` and `feat/cloudflare-dev-deploy` are
+the original names for these two lines of work, kept on origin as frozen
+snapshots.)
+
 ## How it fits together
 
 `wrangler.jsonc` at the repo root deploys:
