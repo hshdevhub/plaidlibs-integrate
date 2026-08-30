@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // Dev/staging only. Production plaidlibs.com is a separate deployment and is
+  // never touched by this config — different Worker name, different hostname.
+  "name": "plaidlibs-dev",
+  "main": "worker/index.js",
+
+  // >= 2025-09-01 auto-enables the node:http server modules that
+  // httpServerHandler needs; nodejs_compat covers the rest (Buffer, process.env,
+  // node:crypto, and the AWS/OpenAI/Stripe/Supabase SDKs).
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "routes": [
+    {
+      "pattern": "dev.plaidlibs.com",
+      "custom_domain": true
+    }
+  ],
+
+  // The built SPA. Everything except the API surface below is served straight
+  // from assets, so the Worker isn't invoked for page loads at all.
+  "assets": {
+    "directory": "frontend/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/health"]
+  },
+
+  // Thumbnail resizing — replaces sharp, which is a native binary and cannot
+  // run on workerd. See backend/src/lib/thumbnail.js.
+  "images": {
+    "binding": "IMAGES"
+  },
+
+  // sharp must not be bundled for workerd; thumbnail.js only falls through to
+  // this stub if the IMAGES binding is absent, and treats the throw as
+  // "skip the thumbnail".
+  "alias": {
+    "sharp": "./backend/src/lib/sharp-stub.js",
+    "iconv-lite": "./backend/src/lib/iconv-lite-workers.js"
+  },
+
+  "observability": {
+    "enabled": true
+  },
+
+  "vars": {
+    "CORS_ORIGIN": "https://dev.plaidlibs.com",
+    "STRIPE_SUCCESS_URL": "https://dev.plaidlibs.com/dashboard/subscription?status=success",
+    "STRIPE_CANCEL_URL": "https://dev.plaidlibs.com/dashboard/subscription?status=cancelled"
+  }
+}

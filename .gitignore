@@ -140,3 +140,8 @@ dist
 
 # Client reference docs (not source)
 *.docx
+
+# Cloudflare Workers
+worker-configuration.d.ts
+.wrangler/
+.dev.vars

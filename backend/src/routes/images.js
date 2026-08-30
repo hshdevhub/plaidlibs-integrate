@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import sharp from 'sharp';
 import { requireUser } from '../middleware/auth.js';
 import { uploadToB2, publicUrlFor } from '../b2.js';
 import { hasB2 } from '../env.js';
 import { createImage, markImageSaved } from '../lib/persist.js';
+import { makeThumbnail } from '../lib/thumbnail.js';
 import { supabaseAdmin } from '../supabase.js';
 import { randomUUID } from 'node:crypto';
 
@@ -60,10 +60,7 @@ router.post('/save', async (req, res) => {
     // must never block saving the original (gallery falls back to public_url).
     let thumbKey = null;
     try {
-      const thumbBuffer = await sharp(buffer)
-        .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
-        .webp({ quality: 72 })
-        .toBuffer();
+      const thumbBuffer = await makeThumbnail(buffer, { width: THUMB_WIDTH });
       thumbKey = `${req.user.id}/${uid}_thumb.webp`;
       await uploadToB2({ key: thumbKey, body: thumbBuffer, contentType: 'image/webp' });
     } catch (thumbErr) {

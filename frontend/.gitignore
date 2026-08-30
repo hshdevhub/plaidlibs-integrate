@@ -1,0 +1,4 @@
+
+# Vite build-time env (contains project keys) — supply per environment
+.env.production
+.env.*.local

@@ -1,0 +1,101 @@
+# dev.plaidlibs.com — Cloudflare Workers deploy
+
+Staging deploy of the full stack (SPA + Express API) as **one** Worker.
+Production `plaidlibs.com` is a separate deployment and is never touched by this
+config: different Worker name (`plaidlibs-dev`), different hostname.
+
+## How it fits together
+
+`wrangler.jsonc` at the repo root deploys:
+
+- **The SPA** — `frontend/dist`, served directly from Cloudflare's asset storage
+  with `not_found_handling: "single-page-application"` so client-side routes
+  (`/dashboard/library`, …) resolve to `index.html`.
+- **The Express API** — `worker/index.js` runs the existing app unchanged.
+  `httpServerHandler` from `cloudflare:node` bridges workerd to the `node:http`
+  server that `app.listen()` creates, so no routes were rewritten.
+
+`run_worker_first: ["/api/*", "/health"]` is what splits the two: page loads
+never invoke the Worker at all.
+
+`backend/src/server.js` (Node) and `worker/index.js` (Workers) are both thin
+entry points over `backend/src/app.js`, so local dev is unaffected.
+
+## Four things that had to change for workerd
+
+Each was a real failure found by running `wrangler dev`, not a precaution:
+
+1. **`backend/src/env.js` reads lazily.** Workers exposes vars/secrets on
+   `process.env` only once the isolate is running. The old module-scope reads
+   snapshotted empty strings and every integration reported "not configured".
+   Every value is now a getter.
+2. **`iconv-lite` is aliased** to `backend/src/lib/iconv-lite-workers.js`.
+   iconv-lite@0.4 sees `process.versions.node` and loads Node-only extensions
+   via `require("./streams")(iconv)`; under workerd's CJS interop that resolves
+   to a namespace object, so merely constructing `express.json()` threw
+   `require_streams(...) is not a function` at startup. The shim implements the
+   small surface raw-body/body-parser actually use on `TextDecoder`.
+3. **`morgan` is Node-only now.** It compiles its format string with
+   `new Function`, which workerd blocks (`Code generation from strings
+   disallowed`) — and because it throws in the response-finish listener, the
+   request hung instead of erroring. Workers requests are covered by the
+   `observability` config instead.
+4. **Stripe webhooks use `constructEventAsync`.** WebCrypto is async-only, so
+   the sync `constructEvent` threw `SubtleCryptoProvider cannot be used in a
+   synchronous context`. Note: pass **no** explicit `cryptoProvider` — pinning
+   `Stripe.createSubtleCryptoProvider()` made the promise never settle. Only the
+   `httpClient` is overridden (`createFetchHttpClient`).
+
+`sharp` is also aliased to a stub: it is a native binary and cannot run on
+workerd. Thumbnails go through the **Images binding** instead
+(`backend/src/lib/thumbnail.js`); if the binding is unavailable the code falls
+back to no thumbnail, and the gallery uses the full-size image.
+
+## Deploying
+
+```bash
+wrangler login              # once, interactive
+npm run build:frontend      # writes frontend/dist, which wrangler uploads
+npx wrangler deploy
+```
+
+`frontend/.env.production` supplies the build-time Vite vars and is
+**gitignored** — recreate it per environment:
+
+```
+VITE_API_URL=https://dev.plaidlibs.com
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+
+## Secrets
+
+Non-secret vars (`CORS_ORIGIN`, the two Stripe redirect URLs) live in
+`wrangler.jsonc`. Everything else is a Worker secret:
+
+```bash
+for k in OPENAI_API_KEY SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY \
+         B2_ENDPOINT B2_REGION B2_ACCESS_KEY_ID B2_SECRET_ACCESS_KEY B2_BUCKET B2_PUBLIC_URL \
+         STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET \
+         STRIPE_PRICE_PLAIDWRIGHT STRIPE_PRICE_PLAIDMASTER STRIPE_PRICE_CREDIT_PACK_100; do
+  npx wrangler secret put "$k"
+done
+```
+
+Stripe needs a **separate webhook endpoint** pointing at
+`https://dev.plaidlibs.com/api/subscription/webhook`; its signing secret is the
+`STRIPE_WEBHOOK_SECRET` above. Do not reuse production's.
+
+## Local testing against the Workers runtime
+
+`.dev.vars` (gitignored) holds the same keys for `wrangler dev`:
+
+```bash
+npx wrangler dev --port 8799
+curl localhost:8799/health
+```
+
+## Known caveat
+
+This deploy points at the **same Supabase project and B2 bucket as production**.
+Anything done on dev writes to live data. Splitting those is a separate task.

@@ -135,7 +135,9 @@ export const webhookHandler = async (req, res) => {
   const stripe = stripeClient();
   let event;
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, env.STRIPE_WEBHOOK_SECRET);
+    // Async variant is required on Workers (WebCrypto is async-only) and works
+    // identically under Node, so it's used unconditionally.
+    event = await stripe.webhooks.constructEventAsync(req.body, sig, env.STRIPE_WEBHOOK_SECRET);
   } catch (err) {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
