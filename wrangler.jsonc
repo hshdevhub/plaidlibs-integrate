@@ -12,12 +12,14 @@
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
 
-  "routes": [
-    {
-      "pattern": "dev.plaidlibs.com",
-      "custom_domain": true
-    }
-  ],
+  // Deployed to workers.dev because the plaidlibs.com zone lives on a different
+  // Cloudflare account than this one, and a custom_domain can only attach to a
+  // zone on the deploying account. To move to dev.plaidlibs.com later: deploy
+  // from the account that owns the zone, drop "workers_dev", restore the
+  // "routes" block below, and point the three vars back at the real hostname.
+  //
+  //   "routes": [{ "pattern": "dev.plaidlibs.com", "custom_domain": true }],
+  "workers_dev": true,
 
   // The built SPA. Everything except the API surface below is served straight
   // from assets, so the Worker isn't invoked for page loads at all.
@@ -46,8 +48,8 @@
   },
 
   "vars": {
-    "CORS_ORIGIN": "https://dev.plaidlibs.com",
-    "STRIPE_SUCCESS_URL": "https://dev.plaidlibs.com/dashboard/subscription?status=success",
-    "STRIPE_CANCEL_URL": "https://dev.plaidlibs.com/dashboard/subscription?status=cancelled"
+    "CORS_ORIGIN": "https://plaidlibs-dev.plaidlibs.workers.dev",
+    "STRIPE_SUCCESS_URL": "https://plaidlibs-dev.plaidlibs.workers.dev/dashboard/subscription?status=success",
+    "STRIPE_CANCEL_URL": "https://plaidlibs-dev.plaidlibs.workers.dev/dashboard/subscription?status=cancelled"
   }
 }

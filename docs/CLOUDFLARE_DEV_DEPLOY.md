@@ -1,8 +1,24 @@
-# dev.plaidlibs.com — Cloudflare Workers deploy
+# PlaidLibs dev — Cloudflare Workers deploy
+
+**Live:** https://plaidlibs-dev.plaidlibs.workers.dev
 
 Staging deploy of the full stack (SPA + Express API) as **one** Worker.
 Production `plaidlibs.com` is a separate deployment and is never touched by this
-config: different Worker name (`plaidlibs-dev`), different hostname.
+config: different Worker name (`plaidlibs-dev`), different hostname — and, as it
+turns out, a different Cloudflare account entirely.
+
+## Why not dev.plaidlibs.com
+
+The `plaidlibs.com` zone is **not** on the account this deploys to
+(`harsh@geoffmedia.com`, `947462bf…`), which has no zones at all. Cloudflare only
+attaches a `custom_domain` to a zone held by the deploying account, so
+`dev.plaidlibs.com` cannot bind from here — the deploy targets `workers.dev`
+instead.
+
+To switch to `dev.plaidlibs.com`: log in as the account that owns the zone, then
+in `wrangler.jsonc` drop `workers_dev`, restore the commented `routes` block, and
+point the three `vars` and `frontend/.env.production`'s `VITE_API_URL` back at
+the real hostname. Nothing else changes.
 
 ## How it fits together
 
@@ -54,16 +70,19 @@ back to no thumbnail, and the gallery uses the full-size image.
 ## Deploying
 
 ```bash
-wrangler login              # once, interactive
-npm run build:frontend      # writes frontend/dist, which wrangler uploads
-npx wrangler deploy
+wrangler login          # once, interactive
+npm run cf:secrets      # pushes backend/.env keys to the Worker (one-time / on change)
+npm run deploy:dev      # builds frontend/dist and deploys
 ```
+
+A first-ever `workers.dev` subdomain takes a couple of minutes to get its TLS
+certificate; until then requests fail the handshake rather than 404.
 
 `frontend/.env.production` supplies the build-time Vite vars and is
 **gitignored** — recreate it per environment:
 
 ```
-VITE_API_URL=https://dev.plaidlibs.com
+VITE_API_URL=https://plaidlibs-dev.plaidlibs.workers.dev
 VITE_SUPABASE_URL=...
 VITE_SUPABASE_ANON_KEY=...
 ```
@@ -83,8 +102,10 @@ done
 ```
 
 Stripe needs a **separate webhook endpoint** pointing at
-`https://dev.plaidlibs.com/api/subscription/webhook`; its signing secret is the
-`STRIPE_WEBHOOK_SECRET` above. Do not reuse production's.
+`https://plaidlibs-dev.plaidlibs.workers.dev/api/subscription/webhook`; its
+signing secret is the `STRIPE_WEBHOOK_SECRET` above. The current deploy copied
+the local/prod secret, so dev will not validate its own deliveries until this is
+done.
 
 ## Local testing against the Workers runtime
 
