@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "@/pages/Home";
 import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
@@ -34,6 +34,10 @@ import Subscription from "./pages/Subscription";
 import Library from "./pages/Library";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import PublicOnlyRoute from "./components/Auth/PublicOnlyRoute";
+import NotFound from "./pages/NotFound";
+import ForgotPassword from "./pages/Auth/ForgotPassword";
+import ResetPassword from "./pages/Auth/ResetPassword";
+import AuthCallback from "./pages/Auth/AuthCallback";
 
 const App = () => {
   return (
@@ -81,6 +85,21 @@ const App = () => {
           }
         />
 
+        {/* Password recovery. /forgot-password starts the flow; /reset-password
+            is where the emailed link lands. Neither may sit behind
+            PublicOnlyRoute: recovery briefly signs the user in, which would
+            otherwise bounce them away from the form. */}
+        <Route
+          path="/forgot-password"
+          element={
+            <PublicOnlyRoute>
+              <ForgotPassword />
+            </PublicOnlyRoute>
+          }
+        />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/auth/callback" element={<AuthCallback />} />
+
         <Route
           path="/dashboard"
           element={
@@ -101,7 +120,7 @@ const App = () => {
         </Route>
 
 
-        <Route path="*" element={<Navigate to="/" />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );

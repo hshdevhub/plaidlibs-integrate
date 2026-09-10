@@ -1,9 +1,4 @@
 import React from "react";
-import lightbgImage from "../../assets/light/page-banner.png";
-import lightlogo from "../../assets/light/logo.png";
-import darkBgImage from "../../assets/dark/page-banner.png";
-import darkLogo from "../../assets/dark/logo.png";
-import { useTheme } from "../../hooks/ThemeContext";
 import { useNavigate } from "react-router-dom";
 import { FaFacebook, FaLinkedin, FaYoutube, FaPinterest } from "react-icons/fa";
 import { BsTwitterX } from "react-icons/bs";
@@ -29,7 +24,6 @@ const navLinks = [
 
 
 const Footer = () => {
-  const { theme } = useTheme();
   const navigate = useNavigate();
   return (
     <footer className="relative w-full text-white mt-34">

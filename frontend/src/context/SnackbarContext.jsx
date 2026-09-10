@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { IoCheckmarkCircleOutline, IoCloseCircleOutline, IoClose } from 'react-icons/io5';
 import { v4 as uuidv4 } from 'uuid';
 

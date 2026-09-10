@@ -14,7 +14,6 @@ import { AiOutlineCodeSandbox } from "react-icons/ai";
 import { BsFillChatRightQuoteFill } from "react-icons/bs";
 import { FaScroll } from "react-icons/fa";
 import { FaVolumeUp } from "react-icons/fa";
-import quipVoicePanel from "../../assets/macquip_art3.png"; // adjust path as needed
 
 const McQuipDetails = () => {
     const navigate = useNavigate();

@@ -1,8 +1,6 @@
 import React, { useState } from "react";
-import logoLight from "../../assets/light/logo.png";
 import webLeftLight from "../../assets/light/landing-top-left.png";
 import webRightLight from "../../assets/light/landing-top-right.png";
-import logoDark from "../../assets/dark/logo.png";
 import webLeftDark from "../../assets/dark/landing-top-left.png";
 import webRightDark from "../../assets/dark/landing-top-right.png";
 import { useTheme } from "../../hooks/ThemeContext";
