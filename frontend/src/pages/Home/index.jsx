@@ -4,7 +4,6 @@ import { shuffle } from "../../lib/shuffle";
 import PublicStoryModal from "../../components/PublicStoryModal";
 import { PicksSkeleton, TopRatedSkeleton, GallerySkeleton } from "../../components/Skeleton";
 import Layout from "../../components/Layout/LandingLayout";
-import { useTheme } from "../../hooks/ThemeContext";
 import useEmblaCarousel from "embla-carousel-react";
 import { useNavigate } from "react-router-dom";
 import Autoplay from "embla-carousel-autoplay";
@@ -150,7 +149,6 @@ const DotButton = ({ selected, onClick }) => (
 
 
 const Home = () => {
-  const { theme } = useTheme();
   const navigate = useNavigate();
 
   // Live data from the weekly scoring job; a fresh shuffle of the stored 15 is
@@ -313,7 +311,7 @@ const Home = () => {
               <li className="marker:text-[#A72939]">AI-Powered Story Suggestions</li>
             </ul>
             <button
-              onClick={() => navigate("/about-us")}
+              onClick={() => navigate("/about")}
               className="mt-6 px-6 py-3 bg-[#A72939] text-white rounded-full font-medium text-base hover:opacity-90 transition"
             >
               More About Us

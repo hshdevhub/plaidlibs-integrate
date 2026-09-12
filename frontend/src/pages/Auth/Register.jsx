@@ -3,7 +3,6 @@ import { FaEnvelope, FaLock } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
-import { useTheme } from "../../hooks/ThemeContext";
 import { useFormik } from "formik";
 import { useSnackbar } from '../../context/SnackbarContext';
 import * as Yup from "yup";
@@ -11,13 +10,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { signupUser } from '../../redux/slices/authSlice';
 import signupImg from "@/assets/static/signup.png";
 import signupMask from "@/assets/static/signup_mask.png";
+import { isProviderEnabled, anyProviderEnabled, signInWithProvider } from "@/lib/authProviders";
 
 const Register = () => {
-  const { theme } = useTheme();
   const { showSnackbar } = useSnackbar();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { isLoading, error, accessToken, user } = useSelector((state) => state.auth);
+  const { error, accessToken, user } = useSelector((state) => state.auth);
 
   useEffect(() => {
     if (accessToken && user) {
@@ -35,6 +34,21 @@ const Register = () => {
       showSnackbar(error, "error");
     }
   }, [error]);
+
+  const handleProvider = async (provider) => {
+
+    try {
+
+      await signInWithProvider(provider);
+
+    } catch (err) {
+
+      showSnackbar(err.message || `Could not sign up with ${provider}`, "error");
+
+    }
+
+  };
+
 
   const formik = useFormik({
     initialValues: {
@@ -112,20 +126,38 @@ const Register = () => {
                 </button>
               </div>
 
-              <div className="max-w-sm mx-auto flex font-bold items-center justify-center gap-4 text-black dark:text-white text-sm">
-                <div className="w-full h-px bg-gray-400" />
-                <span className="whitespace-nowrap">OR</span>
-                <div className="w-full h-px bg-gray-400" />
-              </div>
+              {anyProviderEnabled() && (
+                <>
+                  <div className="max-w-sm mx-auto flex font-bold items-center justify-center gap-4 text-black dark:text-white text-sm">
+                    <div className="w-full h-px bg-gray-400" />
+                    <span className="whitespace-nowrap">OR</span>
+                    <div className="w-full h-px bg-gray-400" />
+                  </div>
 
-              <div className="flex justify-center gap-6">
-                <button type="button" className="bg-white border border-[#A72939] dark:bg-[#212121] py-2 hover:opacity-70 cursor-pointer rounded-lg px-6 shadow-md">
-                  <FcGoogle size={24} />
-                </button>
-                <button type="button" className="bg-white border border-[#A72939] dark:bg-[#212121] py-2 hover:opacity-70 cursor-pointer rounded-lg px-6 shadow-md">
-                  <FaApple size={24} className="text-black dark:text-white" />
-                </button>
-              </div>
+                  <div className="flex justify-center gap-6">
+                    {isProviderEnabled("google") && (
+                      <button
+                        type="button"
+                        aria-label="Continue with Google"
+                        onClick={() => handleProvider("google")}
+                        className="bg-white border border-[#A72939] dark:bg-[#212121] py-2 hover:opacity-70 cursor-pointer rounded-lg px-6 shadow-md"
+                      >
+                        <FcGoogle size={24} />
+                      </button>
+                    )}
+                    {isProviderEnabled("apple") && (
+                      <button
+                        type="button"
+                        aria-label="Continue with Apple"
+                        onClick={() => handleProvider("apple")}
+                        className="bg-white border border-[#A72939] dark:bg-[#212121] py-2 hover:opacity-70 cursor-pointer rounded-lg px-6 shadow-md"
+                      >
+                        <FaApple size={24} className="text-black dark:text-white" />
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
 
               <p className="text-sm text-center mt-6 text-black dark:text-white">
                 Already have an account?{' '}

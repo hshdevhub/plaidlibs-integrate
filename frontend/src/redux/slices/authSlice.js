@@ -38,7 +38,16 @@ export const signupUser = createAsyncThunk(
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name, username } },
+      options: {
+        data: { full_name, username },
+        // Without this, the confirmation link uses the project's Site URL, which
+        // defaults to localhost — so confirming from a real deployment dropped
+        // the user on a dead address. Deriving it from the current origin keeps
+        // local dev, dev.plaidlibs.com and production each sending users back to
+        // themselves. The origin must also be listed under Supabase
+        // Authentication -> URL Configuration, or the link is rejected.
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
     });
     if (error) return rejectWithValue(error.message);
     persistFromSession(data.session);

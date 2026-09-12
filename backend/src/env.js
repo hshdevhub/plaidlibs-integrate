@@ -62,6 +62,9 @@ export const env = {
   get TOPPICKS_WINDOW_DAYS() { return num('TOPPICKS_WINDOW_DAYS', 30); },
   // Dedup window (hours) for unique view counting.
   get VIEW_DEDUP_HOURS() { return num('VIEW_DEDUP_HOURS', 2); },
+  // Image upload guards — see lib/imageFetch.js.
+  get MAX_IMAGE_BYTES() { return num('MAX_IMAGE_BYTES', 10 * 1024 * 1024); },
+  get IMAGE_URL_ALLOWED_HOSTS() { return str('IMAGE_URL_ALLOWED_HOSTS'); },
   // Cap how many candidates get AI-judged per rebuild (cost guardrail).
   get TOPPICKS_AI_CANDIDATES() { return num('TOPPICKS_AI_CANDIDATES', 50); },
 };
@@ -75,6 +78,28 @@ export const hasSupabase = () =>
   looksReal(env.SUPABASE_SERVICE_ROLE_KEY, 'eyjhbgcioi...');
 export const hasB2 = () =>
   Boolean(env.B2_ENDPOINT && env.B2_ACCESS_KEY_ID && env.B2_SECRET_ACCESS_KEY && env.B2_BUCKET);
+// Stripe is only "ready" when everything a live flow touches is present.
+// Reporting ready on the secret key alone hid two failure modes that only
+// surfaced in production: webhooks rejected because the signing secret was
+// missing, and checkout failing because a price ID was blank.
+export const stripeReadiness = () => {
+  const missing = [];
+  if (!env.STRIPE_SECRET_KEY) missing.push('STRIPE_SECRET_KEY');
+  if (!env.STRIPE_WEBHOOK_SECRET) missing.push('STRIPE_WEBHOOK_SECRET');
+  if (!env.STRIPE_PRICE_PLAIDWRIGHT) missing.push('STRIPE_PRICE_PLAIDWRIGHT');
+  if (!env.STRIPE_PRICE_PLAIDMASTER) missing.push('STRIPE_PRICE_PLAIDMASTER');
+  if (!env.STRIPE_PRICE_CREDIT_PACK_100) missing.push('STRIPE_PRICE_CREDIT_PACK_100');
+  return {
+    ready: missing.length === 0,
+    // Checkout can run without the webhook secret; it just cannot reconcile.
+    canCharge: Boolean(env.STRIPE_SECRET_KEY),
+    mode: env.STRIPE_SECRET_KEY.startsWith('sk_live') ? 'live'
+      : env.STRIPE_SECRET_KEY.startsWith('sk_test') ? 'test' : 'unknown',
+    missing,
+  };
+};
+
+// Kept for the call sites that only gate on "can we talk to Stripe at all".
 export const hasStripe = () => Boolean(env.STRIPE_SECRET_KEY);
 export const hasRedis = () =>
   Boolean(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN);

@@ -43,14 +43,11 @@ router.post('/save', async (req, res) => {
   }
 
   try {
-    let buffer;
-    if (image_b64) {
-      buffer = Buffer.from(image_b64.replace(/^data:image\/\w+;base64,/, ''), 'base64');
-    } else {
-      const r = await fetch(image_url);
-      if (!r.ok) throw new Error(`Fetch source image failed: HTTP ${r.status}`);
-      buffer = Buffer.from(await r.arrayBuffer());
-    }
+    // Both paths validate size and real image content; the remote path also
+    // enforces https, a host allowlist, no redirects, and a timeout (SSRF).
+    const buffer = image_b64
+      ? decodeBase64Image(image_b64)
+      : await fetchRemoteImage(image_url);
 
     const uid = randomUUID();
     const key = `${req.user.id}/${uid}.png`;
@@ -79,7 +76,7 @@ router.post('/save', async (req, res) => {
     });
     res.json({ data: { id, b2_key: key, thumb_b2_key: thumbKey } });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
   }
 });
 

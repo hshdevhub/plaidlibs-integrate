@@ -5,7 +5,7 @@
 // import CreatableSelect from 'react-select/creatable';
 // import { useTheme } from '../../../hooks/ThemeContext';
 // import plaidLogo from '../../../assets/plaidmagen_logo.png';
-// import { motion, AnimatePresence } from 'framer-motion';
+// import { AnimatePresence } from 'framer-motion';
 // import quotes from '../../../constants/quotes.json';
 // import { FaCameraRetro } from 'react-icons/fa';
 
@@ -260,7 +260,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useTheme } from '../../../hooks/ThemeContext';
 import plaidLogo from '../../../assets/plaidmagen_logo.png';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import quotes from '../../../constants/quotes.json';
 import { FaCameraRetro } from 'react-icons/fa';
 import { useDispatch, useSelector } from 'react-redux';

@@ -1,10 +1,10 @@
+import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import Layout from "../../components/Layout/LandingLayout";
 import sectionBg from "@/assets/static/create_what_bg.png";
 import eventHero from "@/assets/static/event_hero.png";
 
-const SeasonalEvents = ({ featuredEvent, upcomingEvents }) => {
-    const hasEvents = upcomingEvents && upcomingEvents.length > 0;
+const SeasonalEvents = () => {
 
     const [counter, setCounter] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
@@ -66,12 +66,17 @@ const SeasonalEvents = ({ featuredEvent, upcomingEvents }) => {
                                 ))}
                             </div>
 
-                            <a
-                                href="/join_event/1/"
+                            {/* The previous target (/join_event/1/) was never a
+                                registered route, and a raw anchor also forced a
+                                full page reload. Event signup has no backend
+                                yet, so this points at the contribution page
+                                rather than pretending to enrol anyone. */}
+                            <Link
+                                to="/contribute"
                                 className="inline-block bg-[#A72939] hover:bg-[#871c2a] text-white px-6 py-2 rounded-full font-medium transition"
                             >
                                 Join the Event
-                            </a>
+                            </Link>
                         </div>
 
                         {/* Image */}

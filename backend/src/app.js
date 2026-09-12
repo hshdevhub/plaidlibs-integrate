@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
-import { env, hasOpenAI, hasSupabase, hasB2, hasStripe, hasRedis } from './env.js';
+import { env, hasOpenAI, hasSupabase, hasB2, hasRedis, stripeReadiness } from './env.js';
 import aiRoutes from './routes/ai.js';
 import storyRoutes from './routes/stories.js';
 import imageRoutes from './routes/images.js';
@@ -50,7 +50,7 @@ export function createApp() {
       openai: hasOpenAI(),
       supabase: hasSupabase(),
       b2: hasB2(),
-      stripe: hasStripe(),
+      stripe: stripeReadiness(),
       schema,
       time: new Date().toISOString(),
     });
@@ -79,7 +79,10 @@ export async function logStartup() {
   console.log(`  openai:   ${hasOpenAI() ? 'OK' : 'NOT CONFIGURED'}`);
   console.log(`  supabase: ${hasSupabase() ? 'OK' : 'NOT CONFIGURED'}`);
   console.log(`  b2:       ${hasB2() ? 'OK' : 'NOT CONFIGURED'}`);
-  console.log(`  stripe:   ${hasStripe() ? 'OK' : 'NOT CONFIGURED'}`);
+  const stripe = stripeReadiness();
+  console.log(
+    `  stripe:   ${stripe.ready ? `OK (${stripe.mode} mode)` : `INCOMPLETE — missing ${stripe.missing.join(', ')}`}`
+  );
   console.log(`  redis:    ${hasRedis() ? 'OK' : 'NOT CONFIGURED'}`);
   if (hasSupabase()) {
     logSchemaState(await checkSchema());
