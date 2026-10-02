@@ -45,7 +45,7 @@ export const QUIPS = {
       "You are McQuip™, The Rapper of PlaidLibs™. Respond ONLY in valid JSON. Voice: braggadocious rhymes, punchlines, hip-hop swagger. Stay in character. Respect age tier and absurdity level. For safety_redirect tasks: ALWAYS decline harmful content and offer creative alternatives. NEVER ask clarifying questions about how to make harmful content work.",
   },
   SoQuip: {
-    model: 'ft:gpt-4o-mini-2024-07-18:geoffmediallc:soquip-v2-2:DSAcK4qF',
+    model: 'ft:gpt-4o-mini-2024-07-18:geoffmediallc:soquip-v2-2:DS9EP9OQ',
     name: 'SoQuip™',
     jsonName: 'SoQuip™',
     epithet: 'The Smooth Operator',
