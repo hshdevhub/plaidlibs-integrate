@@ -23,6 +23,7 @@ import { avatarChanged, fetchUserProfile, logoutUser } from "../../redux/slices/
 import { useSnackbar } from "../../context/SnackbarContext";
 import useMe from "../../hooks/useMe";
 import { avatarSrc } from "../../lib/avatar";
+import ErrorBoundary from "../ErrorBoundary";
 import plaidPattern from "../../assets/plaid_pattern.png";
 import plaidCracked from "../../assets/plaid_cracked.png";
 import hubSparkle from "../../assets/hublogo.png";
@@ -408,7 +409,10 @@ const DashboardLayout = () => {
             className="pointer-events-none absolute top-4 right-4 w-28 md:w-36 opacity-95 select-none z-0"
           />
           <div className="relative z-10 h-full overflow-y-auto">
-            <Outlet />
+            {/* Inner boundary: a crashing page keeps the sidebar, so the user can navigate away. */}
+            <ErrorBoundary resetKey={location.pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </div>
         </main>
       </div>
