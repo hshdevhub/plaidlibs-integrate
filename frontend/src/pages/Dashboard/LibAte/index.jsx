@@ -355,7 +355,7 @@ const LibAte = () => {
   );
 
   const generateStory = useCallback(
-    async (finalChoices) => {
+    async (finalChoices, filledBlanks = []) => {
       if (!gameId) return;
       setBusy(true);
       try {
@@ -365,6 +365,11 @@ const LibAte = () => {
           genre: finalChoices.genre,
           absurdity: finalChoices.absurdity,
           story_size: finalChoices.size || "medium",
+          // The whole point of Lib-Ate: without these the story is written from
+          // scratch and none of the user's words appear in it.
+          words: filledBlanks
+            .filter((b) => b.value)
+            .map((b) => ({ prompt: b.prompt, value: b.value })),
         });
         const text = data?.story || "";
         const title = data?.story_title || "Your Tale";
@@ -558,6 +563,7 @@ const LibAte = () => {
       const value = String(rawValue || "").trim();
       if (!value) return false;
       pushMsg(newUserMsg(wasSurprise ? `🎲 Surprise → ${value}` : value));
+      const filled = blanks.map((b, i) => (i === blankIdx ? { ...b, value } : b));
       setBusy(true);
       try {
         if (current.id) {
@@ -593,11 +599,11 @@ const LibAte = () => {
               `Blank ${nextIdx + 1} of ${blanks.length}: ${next.prompt}${next.hint ? ` — ${next.hint}` : ""}`
             )
           );
-          setState((s) => ({ ...s, blankIdx: nextIdx }));
+          setState((s) => ({ ...s, blanks: filled, blankIdx: nextIdx }));
         } else {
           pushMsg(newQuipMsg("Words received. Weaving your tale now…"));
-          setState((s) => ({ ...s, blankIdx: nextIdx }));
-          await generateStory(choices);
+          setState((s) => ({ ...s, blanks: filled, blankIdx: nextIdx }));
+          await generateStory(choices, filled);
         }
         return true;
       } catch (err) {

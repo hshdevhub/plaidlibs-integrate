@@ -301,17 +301,37 @@ router.post('/quip', optionalUser, async (req, res) => {
 
 // ────────────────────────────────────────────────────────────────────
 // POST /api/ai/story  — base-model (gpt-4o-mini) full story for LibAte + Create.
-//   Body: { game_id, style, genre, absurdity, story_size, premise?, quip_id? }
+//   Body: { game_id, style, genre, absurdity, story_size, premise?, quip_id?, words? }
 //   `premise` powers Create (Storyline): the user's own idea, adapted into the
-//   chosen style/genre/absurdity. `quip_id` tints the narration with that
+//   chosen style/genre/absurdity. `words` powers Lib-Ate: the blanks the user
+//   filled in, as [{ prompt, value }], every one of which must appear verbatim. `quip_id` tints the narration with that
 //   Quip's voice (Create Direct / Storyline are narrated in character).
 //   Returns: { story_title, story, story_id }
 // ────────────────────────────────────────────────────────────────────
 const SIZE_WORDS = { short: '150-300 words', medium: '400-700 words', long: '800-1200 words' };
 
+// Lib-Ate's filled-in blanks, from the request body. Bounded so a crafted
+// request can't stuff the prompt.
+export function cleanWords(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, 40)
+    .map((w) => ({
+      prompt: String(w?.prompt || '').trim().slice(0, 80),
+      value: String(w?.value || '').trim().slice(0, 60),
+    }))
+    .filter((w) => w.value);
+}
+
+// Case-insensitive check for which of the user's words the story actually used.
+export const missingWords = (story, words) => {
+  const text = String(story || '').toLowerCase();
+  return words.filter((w) => !text.includes(w.value.toLowerCase()));
+};
+
 export function buildStoryPrompts({
   style, genre, absurdity, story_size = 'medium',
-  format_instructions = '', premise = '', narrator = null,
+  format_instructions = '', premise = '', narrator = null, words = [],
 }) {
   const sizeLabel = SIZE_WORDS[story_size] || SIZE_WORDS.medium;
   const systemPrompt =
@@ -320,16 +340,25 @@ export function buildStoryPrompts({
     (premise
       ? `The user supplied their own story idea. Build the story ON that idea — keep its characters, setting, and intent recognizable while reshaping it into the chosen style, genre, and absurdity. `
       : '') +
+    (words.length
+      ? `This is a fill-in-the-blanks game: the user supplied the words listed in the request. ` +
+        `You MUST use EVERY one of them, verbatim and spelled exactly as given, each in the role its label describes. ` +
+        `They are the heart of the story — build the plot around them, the sillier the better. Never swap one for a synonym. `
+      : '') +
     `${format_instructions || ''} Write a COMPLETE piece with real characters, real dialogue, real settings, and a real plot. ` +
     `IMPORTANT LENGTH REQUIREMENT: The story MUST be ${sizeLabel}. This is a hard requirement — do not write less. ` +
     `Use specific, vivid, interesting nouns, adjectives, verbs, and character names throughout. ` +
-    `Do NOT use placeholders, templates, blank markers, underscores, or generic labels like "character_1" or "noun" — write actual words for everything. ` +
+    `Do NOT use placeholders, templates, blank markers, underscores, or generic labels like "character_1" or "noun" — write actual words for everything${words.length ? ', using the user\'s words wherever they fit' : ''}. ` +
     `Do NOT include structural markers like STRUCTURED STORY BEGIN, Character 1, Setting, etc. ` +
     `Respond ONLY in valid JSON with fields: story_title, story, quip_intro.`;
 
-  const userPrompt = premise
+  const base = premise
     ? `Write the story now, built on the user's idea.\nUser's idea: ${premise}\nStyle: ${style}, Genre: ${genre}, Absurdity: ${absurdity}`
     : `Write the story now. Style: ${style}, Genre: ${genre}, Absurdity: ${absurdity}`;
+  const userPrompt = words.length
+    ? `${base}\nThe user's words (use ALL of them, verbatim):\n` +
+      words.map((w, i) => `${i + 1}. ${w.prompt ? `${w.prompt}: ` : ''}"${w.value}"`).join('\n')
+    : base;
 
   return { systemPrompt, userPrompt };
 }
@@ -337,7 +366,7 @@ export function buildStoryPrompts({
 router.post('/story', requireUser, async (req, res) => {
   const {
     game_id, style, genre, absurdity, story_size = 'medium',
-    format_instructions = '', premise = '', quip_id,
+    format_instructions = '', premise = '', quip_id, words: rawWords,
   } = req.body || {};
   if (!style || !genre || !absurdity) {
     return res.status(400).json({ error: 'style + genre + absurdity required' });
@@ -350,6 +379,25 @@ router.post('/story', requireUser, async (req, res) => {
 
   const narrator = quip_id ? getQuip(quip_id) : null;
   const cleanPremise = String(premise || '').trim().slice(0, 1200);
+  const words = cleanWords(rawWords);
+
+  // Each word was moderated on submit, but the client carries on past a
+  // rejection, so check them again here before they reach the story.
+  if (words.length) {
+    const joined = words.map((w) => w.value).join(', ');
+    const mod = await moderate(joined);
+    if (mod.flagged) {
+      await recordModerationFlag({
+        userId: req.user.id,
+        gameId: game_id || null,
+        field: 'blank',
+        input_text: joined,
+        categories: mod.categories,
+        blocked: true,
+      }).catch(() => {});
+      return res.status(400).json({ error: 'One of your words trips our content rules — start a new Lib-Ate and try different ones.' });
+    }
+  }
 
   if (cleanPremise) {
     const mod = await moderate(cleanPremise);
@@ -368,7 +416,7 @@ router.post('/story', requireUser, async (req, res) => {
 
   const { systemPrompt, userPrompt } = buildStoryPrompts({
     style, genre, absurdity, story_size, format_instructions,
-    premise: cleanPremise, narrator,
+    premise: cleanPremise, narrator, words,
   });
 
   const t0 = Date.now();
