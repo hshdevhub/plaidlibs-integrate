@@ -704,27 +704,27 @@ const LibAte = () => {
       </div>
 
       <div className="w-full max-w-2xl mx-auto mt-6 mb-3">
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <ChatBar
-              placeholder={chatBarPlaceholder}
-              disabled={phase !== PHASE.BLANKS}
-              busy={busy}
-              onSubmit={(v) => submitBlankValue(v, false)}
-            />
-          </div>
-          {phase === PHASE.BLANKS && (
+        {/* Surprise Me sits above the input, away from Send. It used to be a large
+            crimson button right beside Send, and people hit it while entering a word. */}
+        {phase === PHASE.BLANKS && (
+          <div className="flex justify-start mb-2">
             <button
               type="button"
               onClick={handleSurpriseBlank}
               disabled={busy}
-              title="Surprise Me"
-              className="h-[52px] px-4 rounded-2xl bg-[#A72939] text-white text-[13px] font-medium flex items-center gap-2 shadow hover:bg-[#8d1f2d] transition disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Let the Quip pick this word"
+              className="px-3 py-1 rounded-full border border-[#A72939]/40 bg-white text-[#A72939] text-[12px] font-medium flex items-center gap-1.5 hover:bg-[#A72939]/5 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <FaDice /> Surprise Me
+              <FaDice /> Surprise me
             </button>
-          )}
-        </div>
+          </div>
+        )}
+        <ChatBar
+          placeholder={chatBarPlaceholder}
+          disabled={phase !== PHASE.BLANKS}
+          busy={busy}
+          onSubmit={(v) => submitBlankValue(v, false)}
+        />
       </div>
 
       <div className="w-full pt-2">
