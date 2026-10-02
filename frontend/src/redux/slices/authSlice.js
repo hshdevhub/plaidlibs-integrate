@@ -8,6 +8,11 @@ const persistFromSession = (session) => {
   return session;
 };
 
+// Google and Apple put the account photo in user_metadata under different keys.
+// It is only a fallback — an uploaded avatar (profiles.avatar_b2_key, via
+// /api/me) always wins.
+const oauthAvatar = (meta = {}) => meta.avatar_url || meta.picture || null;
+
 const clearPersist = () => {
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
@@ -28,6 +33,7 @@ export const loginUser = createAsyncThunk(
       email: data.user?.email,
       username: data.user?.user_metadata?.username || username,
       full_name: data.user?.user_metadata?.full_name || '',
+      oauth_avatar_url: oauthAvatar(data.user?.user_metadata),
     };
   }
 );
@@ -80,6 +86,7 @@ export const fetchUserProfile = createAsyncThunk(
       email: data.user.email,
       username: meta.username || data.user.email?.split('@')[0],
       full_name: meta.full_name || '',
+      oauth_avatar_url: oauthAvatar(meta),
     };
   }
 );
@@ -104,6 +111,12 @@ const authSlice = createSlice({
       state.error = null;
       clearPersist();
     },
+    // Uploaded avatar URL from /api/me or the profile page; null clears it.
+    avatarChanged: (state, action) => {
+      if (!state.user) return;
+      state.user.avatar_url = action.payload || null;
+      localStorage.setItem('user', JSON.stringify(state.user));
+    },
     sessionApplied: (state, action) => {
       const session = action.payload;
       state.hydrated = true;
@@ -118,6 +131,7 @@ const authSlice = createSlice({
             email: u.email,
             username: meta.username || u.email?.split('@')[0],
             full_name: meta.full_name || '',
+            oauth_avatar_url: oauthAvatar(meta),
             access_token: session.access_token,
             refresh_token: session.refresh_token,
           };
@@ -176,5 +190,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, sessionApplied } = authSlice.actions;
+export const { logout, sessionApplied, avatarChanged } = authSlice.actions;
 export default authSlice.reducer;

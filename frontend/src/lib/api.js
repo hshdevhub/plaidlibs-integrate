@@ -47,6 +47,8 @@ async function request(path, { method = 'GET', body, auth = true } = {}) {
 export const api = {
   health: () => request('/health', { auth: false }),
   me: () => request('/api/me'),
+  uploadAvatar: (image_b64) => request('/api/me/avatar', { method: 'POST', body: { image_b64 } }),
+  removeAvatar: () => request('/api/me/avatar', { method: 'DELETE' }),
 
   // Quip catalogue — which Quips exist and which are free-tier (no auth).
   quips: () => request('/api/quips', { auth: false }),

@@ -23,7 +23,7 @@ import {
 import { useSnackbar } from "../../../context/SnackbarContext";
 import { api } from "../../../lib/api";
 import libateIcon from "../../../assets/libate.png";
-import profileImg from "../../../assets/profile.jpg";
+import { avatarSrc } from "../../../lib/avatar";
 
 const PHASE = {
   QUIP: "quip",
@@ -151,7 +151,7 @@ const LibAte = () => {
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const location = useLocation();
-  const userImg = user?.avatar_url || profileImg;
+  const userImg = avatarSrc(user);
 
   const [state, setState] = useState(initialState);
   const [startingQuipId, setStartingQuipId] = useState(null);

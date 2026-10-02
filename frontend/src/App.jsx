@@ -32,6 +32,7 @@ import CreateMode from "./pages/Dashboard/CreateMode";
 import PlaidChat from "./pages/Dashboard/PlaidChat";
 import Subscription from "./pages/Subscription";
 import Library from "./pages/Library";
+import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import PublicOnlyRoute from "./components/Auth/PublicOnlyRoute";
 import NotFound from "./pages/NotFound";
@@ -115,6 +116,7 @@ const App = () => {
           <Route path="chat" element={<PlaidChat />} />
           <Route path="subscription" element={<Subscription />} />
           <Route path="library" element={<Library />} />
+          <Route path="profile" element={<Profile />} />
           <Route path="contribute" element={<Contribute bare />} />
           <Route path="discover" element={<Discover bare />} />
         </Route>
