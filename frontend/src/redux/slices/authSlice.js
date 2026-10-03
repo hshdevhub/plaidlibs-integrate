@@ -111,6 +111,12 @@ const authSlice = createSlice({
       state.error = null;
       clearPersist();
     },
+    // Pages show `error` once when it appears, then clear it. Left set, every
+    // auth page that mounts afterwards (Register, back to Login…) showed the
+    // same stale "Email not confirmed" again.
+    clearAuthError: (state) => {
+      state.error = null;
+    },
     // Uploaded avatar URL from /api/me or the profile page; null clears it.
     avatarChanged: (state, action) => {
       if (!state.user) return;
@@ -190,5 +196,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, sessionApplied, avatarChanged } = authSlice.actions;
+export const { logout, sessionApplied, avatarChanged, clearAuthError } = authSlice.actions;
 export default authSlice.reducer;

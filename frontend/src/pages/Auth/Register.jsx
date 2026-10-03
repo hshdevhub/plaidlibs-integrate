@@ -7,7 +7,7 @@ import { useFormik } from "formik";
 import { useSnackbar } from '../../context/SnackbarContext';
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
-import { signupUser } from '../../redux/slices/authSlice';
+import { signupUser, clearAuthError } from '../../redux/slices/authSlice';
 import signupImg from "@/assets/static/signup.png";
 import signupMask from "@/assets/static/signup_mask.png";
 import { isProviderEnabled, anyProviderEnabled, signInWithProvider } from "@/lib/authProviders";
@@ -32,8 +32,9 @@ const Register = () => {
   useEffect(() => {
     if (error) {
       showSnackbar(error, "error");
+      dispatch(clearAuthError());
     }
-  }, [error]);
+  }, [error, dispatch]);
 
   const handleProvider = async (provider) => {
 

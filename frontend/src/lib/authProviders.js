@@ -34,6 +34,17 @@ export async function requestPasswordReset(email) {
   if (error) throw error;
 }
 
+// For someone who signed up but never clicked the link (or lost the email).
+// The new link returns to whichever deployment they're on, like signUp's.
+export async function resendConfirmation(email) {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+  });
+  if (error) throw error;
+}
+
 export async function updatePassword(password) {
   const { error } = await supabase.auth.updateUser({ password });
   if (error) throw error;
