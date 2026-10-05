@@ -14,5 +14,14 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+
+    <!-- KymaTrace "Ideas & Bugs" widget. Plain JS, deliberately outside the React
+         bundle so it renders on every route from the HTML shell. Do not import it
+         into a component. Accent colours match the brand crimson/charcoal. -->
+    <script src="/ijosema/ijosema-widget.js"
+            data-ijo-product="plaidlibs"
+            data-ijo-endpoint="https://ijosema-worker.admin-it-e6e.workers.dev/report"
+            data-ijo-accent="#a72939" data-ijo-accent2="#2a2a2a"
+            defer></script>
   </body>
 </html>
