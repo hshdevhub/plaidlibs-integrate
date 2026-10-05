@@ -4,7 +4,11 @@ import { env, hasStripe } from './env.js';
 let _client = null;
 export const stripeClient = () => {
   if (!hasStripe()) return null;
-  if (!_client) _client = new Stripe(env.STRIPE_SECRET_KEY, { apiVersion: '2024-09-30.acacia' });
+  // Matches stripe-node 22's built-in version. 2024-09-30.acacia was rejected by
+  // Checkout once Managed Payments became the account default (needs 2025-03-31+).
+  // Webhook payload shape follows the endpoint's version, not this — see
+  // periodEndOf in routes/subscription.js.
+  if (!_client) _client = new Stripe(env.STRIPE_SECRET_KEY, { apiVersion: '2026-05-27.dahlia' });
   return _client;
 };
 
