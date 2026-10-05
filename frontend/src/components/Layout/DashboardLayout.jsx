@@ -19,10 +19,11 @@ import {
   FaComments,
 } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchUserProfile, logoutUser } from "../../redux/slices/authSlice";
+import { avatarChanged, fetchUserProfile, logoutUser } from "../../redux/slices/authSlice";
 import { useSnackbar } from "../../context/SnackbarContext";
 import useMe from "../../hooks/useMe";
-import profileImg from "../../assets/profile.jpg";
+import { avatarSrc } from "../../lib/avatar";
+import ErrorBoundary from "../ErrorBoundary";
 import plaidPattern from "../../assets/plaid_pattern.png";
 import plaidCracked from "../../assets/plaid_cracked.png";
 import hubSparkle from "../../assets/hublogo.png";
@@ -168,7 +169,7 @@ const ProfileDropdown = ({ user, plan: planSlug, planLoading, onLogout, onNaviga
         className="w-full flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/60 transition"
       >
         <img
-          src={user?.avatar_url || profileImg}
+          src={avatarSrc(user)}
           alt={name}
           className="w-9 h-9 rounded-full object-cover border border-gray-200"
         />
@@ -181,7 +182,7 @@ const ProfileDropdown = ({ user, plan: planSlug, planLoading, onLogout, onNaviga
       {open && (
         <div className="absolute bottom-full mb-2 left-0 right-0 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
           <button
-            onClick={() => go("/dashboard")}
+            onClick={() => go("/dashboard/profile")}
             className="w-full text-left px-3 py-2 text-[13px] text-gray-700 hover:bg-gray-50 flex items-center gap-2"
           >
             <FaUserCircle className="text-gray-500" /> Profile
@@ -223,6 +224,14 @@ const DashboardLayout = () => {
   useEffect(() => {
     if (accessToken && (!user || !user.email)) dispatch(fetchUserProfile());
   }, [accessToken, user, dispatch]);
+
+  // /api/me is the source of truth for the uploaded avatar; copy it into Redux
+  // (which every avatar on the dashboard reads) each time it is fetched. Keyed on
+  // `me` alone: this copy goes stale the moment the Profile page uploads, and
+  // re-running on Redux changes would write the stale value back over the new one.
+  useEffect(() => {
+    if (me) dispatch(avatarChanged(me.user?.avatar_url ?? null));
+  }, [me, dispatch]);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -400,7 +409,10 @@ const DashboardLayout = () => {
             className="pointer-events-none absolute top-4 right-4 w-28 md:w-36 opacity-95 select-none z-0"
           />
           <div className="relative z-10 h-full overflow-y-auto">
-            <Outlet />
+            {/* Inner boundary: a crashing page keeps the sidebar, so the user can navigate away. */}
+            <ErrorBoundary resetKey={location.pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </div>
         </main>
       </div>

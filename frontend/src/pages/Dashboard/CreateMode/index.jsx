@@ -22,7 +22,7 @@ import { IMAGE_STYLES, IMAGE_INVOCATION } from "../../../lib/playData";
 import { useSnackbar } from "../../../context/SnackbarContext";
 import { api } from "../../../lib/api";
 import createIcon from "../../../assets/create.png";
-import profileImg from "../../../assets/profile.jpg";
+import { avatarSrc } from "../../../lib/avatar";
 
 // ✍️ Create Mode — the two variants from the Create Protocol:
 //   • CreateDirect  — a full story straight from Style / Genre / Absurdity.
@@ -245,7 +245,7 @@ const CreateMode = () => {
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const location = useLocation();
-  const userImg = user?.avatar_url || profileImg;
+  const userImg = avatarSrc(user);
 
   const [state, setState] = useState(initialState);
   const [startingQuipId, setStartingQuipId] = useState(null);

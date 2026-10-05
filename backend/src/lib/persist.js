@@ -9,6 +9,7 @@
  * Order writes so a partial failure never charges the user (charge AFTER artifact stored).
  */
 import { supabaseAdmin } from '../supabase.js';
+import { avatarUrlFor } from './avatar.js';
 
 const db = () => {
   const c = supabaseAdmin();
@@ -425,7 +426,7 @@ export async function getMyUsage(userId) {
   const { data: profile, error } = await sb
     .from('profiles')
     .select(
-      'id, email, display_name, plan, stories_used_period, images_used_period, credits_balance, period_start, period_end, cancel_at_period_end, default_age_tier'
+      'id, email, display_name, avatar_b2_key, plan, stories_used_period, images_used_period, credits_balance, period_start, period_end, cancel_at_period_end, default_age_tier'
     )
     .eq('id', userId)
     .single();
@@ -448,7 +449,12 @@ export async function getMyUsage(userId) {
   }
 
   return {
-    user: { id: profile.id, email: profile.email, display_name: profile.display_name },
+    user: {
+      id: profile.id,
+      email: profile.email,
+      display_name: profile.display_name,
+      avatar_url: avatarUrlFor(profile.id, profile.avatar_b2_key),
+    },
     plan,
     period_end: profile.period_end,
     cancel_at_period_end: profile.cancel_at_period_end ?? false,

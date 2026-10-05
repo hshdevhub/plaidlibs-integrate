@@ -23,7 +23,7 @@ import {
 import { useSnackbar } from "../../../context/SnackbarContext";
 import { api } from "../../../lib/api";
 import libateIcon from "../../../assets/libate.png";
-import profileImg from "../../../assets/profile.jpg";
+import { avatarSrc } from "../../../lib/avatar";
 
 const PHASE = {
   QUIP: "quip",
@@ -151,7 +151,7 @@ const LibAte = () => {
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const location = useLocation();
-  const userImg = user?.avatar_url || profileImg;
+  const userImg = avatarSrc(user);
 
   const [state, setState] = useState(initialState);
   const [startingQuipId, setStartingQuipId] = useState(null);
@@ -355,7 +355,7 @@ const LibAte = () => {
   );
 
   const generateStory = useCallback(
-    async (finalChoices) => {
+    async (finalChoices, filledBlanks = []) => {
       if (!gameId) return;
       setBusy(true);
       try {
@@ -365,6 +365,11 @@ const LibAte = () => {
           genre: finalChoices.genre,
           absurdity: finalChoices.absurdity,
           story_size: finalChoices.size || "medium",
+          // The whole point of Lib-Ate: without these the story is written from
+          // scratch and none of the user's words appear in it.
+          words: filledBlanks
+            .filter((b) => b.value)
+            .map((b) => ({ prompt: b.prompt, value: b.value })),
         });
         const text = data?.story || "";
         const title = data?.story_title || "Your Tale";
@@ -558,6 +563,7 @@ const LibAte = () => {
       const value = String(rawValue || "").trim();
       if (!value) return false;
       pushMsg(newUserMsg(wasSurprise ? `🎲 Surprise → ${value}` : value));
+      const filled = blanks.map((b, i) => (i === blankIdx ? { ...b, value } : b));
       setBusy(true);
       try {
         if (current.id) {
@@ -593,11 +599,11 @@ const LibAte = () => {
               `Blank ${nextIdx + 1} of ${blanks.length}: ${next.prompt}${next.hint ? ` — ${next.hint}` : ""}`
             )
           );
-          setState((s) => ({ ...s, blankIdx: nextIdx }));
+          setState((s) => ({ ...s, blanks: filled, blankIdx: nextIdx }));
         } else {
           pushMsg(newQuipMsg("Words received. Weaving your tale now…"));
-          setState((s) => ({ ...s, blankIdx: nextIdx }));
-          await generateStory(choices);
+          setState((s) => ({ ...s, blanks: filled, blankIdx: nextIdx }));
+          await generateStory(choices, filled);
         }
         return true;
       } catch (err) {
@@ -704,27 +710,27 @@ const LibAte = () => {
       </div>
 
       <div className="w-full max-w-2xl mx-auto mt-6 mb-3">
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <ChatBar
-              placeholder={chatBarPlaceholder}
-              disabled={phase !== PHASE.BLANKS}
-              busy={busy}
-              onSubmit={(v) => submitBlankValue(v, false)}
-            />
-          </div>
-          {phase === PHASE.BLANKS && (
+        {/* Surprise Me sits above the input, away from Send. It used to be a large
+            crimson button right beside Send, and people hit it while entering a word. */}
+        {phase === PHASE.BLANKS && (
+          <div className="flex justify-start mb-2">
             <button
               type="button"
               onClick={handleSurpriseBlank}
               disabled={busy}
-              title="Surprise Me"
-              className="h-[52px] px-4 rounded-2xl bg-[#A72939] text-white text-[13px] font-medium flex items-center gap-2 shadow hover:bg-[#8d1f2d] transition disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Let the Quip pick this word"
+              className="px-3 py-1 rounded-full border border-[#A72939]/40 bg-white text-[#A72939] text-[12px] font-medium flex items-center gap-1.5 hover:bg-[#A72939]/5 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <FaDice /> Surprise Me
+              <FaDice /> Surprise me
             </button>
-          )}
-        </div>
+          </div>
+        )}
+        <ChatBar
+          placeholder={chatBarPlaceholder}
+          disabled={phase !== PHASE.BLANKS}
+          busy={busy}
+          onSubmit={(v) => submitBlankValue(v, false)}
+        />
       </div>
 
       <div className="w-full pt-2">

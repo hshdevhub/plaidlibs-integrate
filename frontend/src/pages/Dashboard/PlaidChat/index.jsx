@@ -11,7 +11,7 @@ import { QuipBubble, UserBubble, TypingDots, ThreadRail } from "../../../compone
 import { useSnackbar } from "../../../context/SnackbarContext";
 import { api } from "../../../lib/api";
 import chatIcon from "../../../assets/chat.png";
-import profileImg from "../../../assets/profile.jpg";
+import { avatarSrc } from "../../../lib/avatar";
 
 // 💬 PlaidChat™ — Quip Concierge Chat Mode.
 // No forms, no templates: an open conversation where the Quip stays in
@@ -100,7 +100,7 @@ const PlaidChat = () => {
   const { user } = useSelector((state) => state.auth);
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
-  const userImg = user?.avatar_url || profileImg;
+  const userImg = avatarSrc(user);
 
   const [selected, setSelected] = useState(null);
   const [gameId, setGameId] = useState(null);

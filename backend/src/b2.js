@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { env, hasB2 } from './env.js';
 
 // Backblaze's S3 endpoint must be an absolute URL; tolerate a value pasted
@@ -35,6 +35,12 @@ export const uploadToB2 = async ({ key, body, contentType }) => {
     })
   );
   return publicUrlFor(key);
+};
+
+export const deleteFromB2 = async (key) => {
+  const client = b2();
+  if (!client) throw new Error('Backblaze B2 not configured');
+  await client.send(new DeleteObjectCommand({ Bucket: env.B2_BUCKET, Key: key }));
 };
 
 export const publicUrlFor = (key) => {

@@ -278,7 +278,9 @@ alter table public.stripe_events       enable row level security;
 drop policy if exists "own_profile_read"   on public.profiles;
 drop policy if exists "own_profile_update" on public.profiles;
 drop policy if exists "own_games_rw"       on public.games;
+drop policy if exists "own_games_read"     on public.games;
 drop policy if exists "own_stories_rw"     on public.stories;
+drop policy if exists "own_stories_read"   on public.stories;
 drop policy if exists "own_images_read"    on public.plaidmaggen_images;
 drop policy if exists "own_usage_read"     on public.usage_events;
 drop policy if exists "own_ledger_read"    on public.credit_ledger;
@@ -288,11 +290,11 @@ drop policy if exists "own_blanks_read"    on public.blanks;
 drop policy if exists "own_blank_responses_read" on public.blank_responses;
 
 create policy "own_profile_read"   on public.profiles for select using (id = (select auth.uid()));
-create policy "own_profile_update" on public.profiles for update using (id = (select auth.uid()));
+-- No client update policy: all profile writes go through the backend (see migration 0009).
 
-create policy "own_games_rw" on public.games for all using (user_id = (select auth.uid()));
+create policy "own_games_read" on public.games for select using (user_id = (select auth.uid()));
 
-create policy "own_stories_rw" on public.stories for all using (user_id = (select auth.uid()));
+create policy "own_stories_read" on public.stories for select using (user_id = (select auth.uid()));
 
 create policy "own_images_read" on public.plaidmaggen_images for select using (user_id = (select auth.uid()));
 
@@ -399,3 +401,6 @@ revoke execute on function public.handle_new_user()  from anon, authenticated, p
 revoke execute on function public.touch_updated_at() from anon, authenticated, public;
 
 -- Images live in Backblaze B2 (S3-compatible). `b2_key` is the object key.
+
+-- Clients only read their own rows; writes go through the backend's service role.
+revoke insert, update, delete on public.profiles, public.games, public.stories from anon, authenticated;

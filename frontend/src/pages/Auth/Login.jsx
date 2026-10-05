@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { FaEnvelope, FaLock } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
@@ -7,16 +7,20 @@ import { useFormik } from "formik";
 import { useSnackbar } from '../../context/SnackbarContext';
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchUserProfile, loginUser } from '../../redux/slices/authSlice';
+import { clearAuthError, fetchUserProfile, loginUser } from '../../redux/slices/authSlice';
 import LoginImg from "@/assets/static/login.png";
 import LoginMask from "@/assets/static/login_mask.png";
-import { isProviderEnabled, anyProviderEnabled, signInWithProvider } from "@/lib/authProviders";
+import { isProviderEnabled, anyProviderEnabled, signInWithProvider, resendConfirmation } from "@/lib/authProviders";
 
 const Login = () => {
   const { showSnackbar } = useSnackbar();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { error, accessToken, user } = useSelector((state) => state.auth);
+  // Set when sign-in fails because the address was never confirmed, so we can
+  // offer to resend the link instead of leaving the user stuck.
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState(null);
+  const [resendState, setResendState] = useState("idle"); // idle | sending | sent
 
   useEffect(() => {
     if (accessToken && user) {
@@ -28,8 +32,21 @@ const Login = () => {
   useEffect(() => {
     if (error) {
       showSnackbar(error, "error");
+      dispatch(clearAuthError());
     }
-  }, [error]);
+  }, [error, dispatch]);
+
+  const handleResend = async () => {
+    setResendState("sending");
+    try {
+      await resendConfirmation(unconfirmedEmail);
+      setResendState("sent");
+      showSnackbar("Confirmation email sent — check your inbox (and spam).", "success");
+    } catch (err) {
+      setResendState("idle");
+      showSnackbar(err.message || "Could not resend the email", "error");
+    }
+  };
 
   const handleProvider = async (provider) => {
     try {
@@ -53,12 +70,15 @@ const Login = () => {
         .required('Password is required'),
     }),
     onSubmit: (values) => {
+      setUnconfirmedEmail(null);
+      setResendState("idle");
       dispatch(loginUser({ username: values.username, password: values.password }))
         .unwrap()
         .then(() => {
           dispatch(fetchUserProfile());
         })
         .catch((err) => {
+          if (/email not confirmed/i.test(String(err))) setUnconfirmedEmail(values.username);
           console.error(err);
         });
 
@@ -133,6 +153,27 @@ const Login = () => {
                   <p className="text-red-500 text-xs mt-1 ml-1">{formik.errors.password}</p>
                 )}
               </div>
+
+              {unconfirmedEmail && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  <p>
+                    <strong>{unconfirmedEmail}</strong> hasn't been confirmed yet. Click the link in
+                    the email we sent when you signed up — or get a new one:
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={resendState !== "idle"}
+                    className="mt-2 font-semibold text-[#A72939] underline disabled:opacity-60 disabled:no-underline"
+                  >
+                    {resendState === "sending"
+                      ? "Sending…"
+                      : resendState === "sent"
+                      ? "Sent — check your inbox"
+                      : "Resend confirmation email"}
+                  </button>
+                </div>
+              )}
 
               <div className="text-right text-sm">
                 <Link to="/forgot-password" className="text-[#585858] dark:text-white hover:underline">
